@@ -34,15 +34,19 @@ const DAY1_PLANT = [
   { type: 'plant', bed: 1, plot: 0, crop: 'moonberry' },
   { type: 'plant', bed: 1, plot: 1, crop: 'embertomato' },
   { type: 'plant', bed: 1, plot: 2, crop: 'sunpetal' },
-  { type: 'plant', bed: 1, plot: 3, crop: 'starbloom' },
   { type: 'plant', bed: 2, plot: 0, crop: 'goldpumpkin' },
   { type: 'plant', bed: 2, plot: 1, crop: 'moonberry' },
   { type: 'plant', bed: 2, plot: 2, crop: 'sunpetal' },
+];
+// Day-2 staggered planting: these are mid-growth (stage 2) on Day 4, so all
+// four stages show at once in the cover shot.
+const DAY2_PLANT = [
+  { type: 'plant', bed: 1, plot: 3, crop: 'starbloom' },
   { type: 'plant', bed: 2, plot: 3, crop: 'embertomato' },
 ];
 const PLAN_DAY4 = [
   { day: 1, actions: [...DAY1_PLANT, ...WATER_ALL] },
-  { day: 2, actions: [...WATER_ALL] },
+  { day: 2, actions: [...DAY2_PLANT, ...WATER_ALL] },
   { day: 3, actions: [...WATER_ALL] },
   { day: 4, actions: [] },
 ];
