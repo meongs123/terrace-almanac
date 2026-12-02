@@ -1,0 +1,320 @@
+// 6-gardenRenderer.js — draws the whole garden on one canvas.
+// Layout (logical 1280x720, beds are the hero ~70% of the middle):
+//   top strip 0..64    season calendar + coins + festival bar
+//   garden   64..556   sky, fence, tree, 3 terraced beds, gardener, bees
+//   bottom  556..720   seed & harvest inventory + action buttons
+// All hit regions are computed here and shared with 8-hudAndInventory.js,
+// so a click on a plot, a seed card or a button always lands where drawn.
+// Animation time t is passed in: in shot mode it is frozen, so screenshots
+// are deterministic.
+import { CROPS, cropById, stageOf } from './1-cropCatalog.js';
+import { isPollinated } from './4-gardenGrid.js';
+import { calendarView, festivalProgress, FESTIVAL_GOAL } from './3-seasonCalendar.js';
+import { mulberry32 } from './2-soilAndWeather.js';
+
+export const W = 1280, H = 720;
+const TOP = 64, GARDEN_BOTTOM = 556;
+const BED_X = 200, BED_W = 810, BED_H = 86, BED_GAP = 22;
+const BED_TOP = [196, 304, 412]; // three terraces, y of each bed's top edge
+const PLOT_W = BED_W / 4;
+const GARDENER_X = 1064, GARDENER_Y = 330, GARDENER_S = 170;
+
+const SEASON_PALETTE = {
+  Spring: { skyTop: '#a8dcf5', skyBot: '#fff3cf', grass: '#79b657', hill: '#8fce6e', tint: '#ffd9e8' },
+  Summer: { skyTop: '#7ec8f0', skyBot: '#ffe9a8', grass: '#5da244', hill: '#79bd58', tint: '#fff3b0' },
+  Autumn: { skyTop: '#e8b48a', skyBot: '#ffe3b8', grass: '#b08a3e', hill: '#c99a4a', tint: '#ffb36b' },
+};
+
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function text(g, s, x, y, font, color, align = 'left') {
+  g.font = font; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(s, x, y);
+}
+export function layout() {
+  const plots = [];
+  for (let b = 0; b < 3; b++) {
+    for (let p = 0; p < 4; p++) {
+      plots.push({ bed: b, plot: p, x: BED_X + p * PLOT_W, y: BED_TOP[b], w: PLOT_W, h: BED_H + 14 });
+    }
+  }
+  const seedCards = CROPS.map((c, i) => ({ cropId: c.id, x: 16 + i * 158, y: 566, w: 148, h: 144 }));
+  const buttons = [
+    { id: 'water', label: 'WATER 💧', x: 816, y: 580, w: 108, h: 52 },
+    { id: 'nextday', label: 'NEXT DAY ▶', x: 816, y: 644, w: 108, h: 52 },
+    { id: 'sell', label: 'SELL HARVEST', x: 936, y: 580, w: 148, h: 52 },
+    { id: 'almanac', label: 'ALMANAC 📖', x: 936, y: 644, w: 148, h: 52 },
+    { id: 'sound', label: 'SOUND: ON', x: 1096, y: 580, w: 168, h: 52 },
+    { id: 'save', label: 'SAVED ✓ DAY', x: 1096, y: 644, w: 168, h: 52 },
+  ];
+  return { plots, seedCards, buttons };
+}
+
+function drawSun(g, t, season) {
+  const x = 1160, y = 130;
+  g.save(); g.globalAlpha = 0.9;
+  g.fillStyle = season === 'Autumn' ? '#ff9d2e' : '#ffd94d';
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + t * 0.05;
+    g.beginPath(); g.moveTo(x + Math.cos(a) * 26, y + Math.sin(a) * 26);
+    g.lineTo(x + Math.cos(a) * 38, y + Math.sin(a) * 38);
+    g.lineWidth = 4; g.strokeStyle = '#ffd94d'; g.stroke();
+  }
+  g.beginPath(); g.arc(x, y, 24, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(x - 7, y - 8, 9, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function drawCloud(g, x, y, s) {
+  g.fillStyle = 'rgba(255,255,255,0.92)';
+  for (const [dx, dy, r] of [[0, 0, 20], [22, -6, 24], [46, 0, 19], [22, 8, 22]]) {
+    g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); g.fill();
+  }
+}
+
+function drawWeatherIcon(g, weather, x, y) {
+  if (weather === 'Sunny') {
+    g.fillStyle = '#ffd94d';
+    g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#e0a91c'; g.lineWidth = 2; g.stroke();
+  } else if (weather === 'Rain') {
+    drawCloud(g, x - 14, y - 2, 0.55);
+    g.fillStyle = '#5aa8d8';
+    for (const dx of [-8, 0, 8]) { g.beginPath(); g.ellipse(x + dx, y + 14, 2.5, 5, 0, 0, Math.PI * 2); g.fill(); }
+  } else if (weather === 'Windy') {
+    g.strokeStyle = '#7d90b3'; g.lineWidth = 2.5;
+    for (const [dy, len] of [[-6, 26], [0, 32], [6, 22]]) {
+      g.beginPath(); g.moveTo(x - 14, y + dy); g.quadraticCurveTo(x, y + dy - 3, x + len - 14, y + dy); g.stroke();
+    }
+  } else { // Cloudy
+    drawCloud(g, x - 16, y - 2, 0.6);
+  }
+}
+
+// One terraced bed: soil strip whose colour IS the moisture state, a grassy
+// rim, plants on it, and a small soil-status tag at its left end.
+function drawBed(g, state, sprites, bedIdx, t, ui) {
+  const bed = state.beds[bedIdx];
+  const y = BED_TOP[bedIdx];
+  const moist = bed.moisture, fert = bed.fertility;
+  const soil = moist < 30 ? '#c9a06b' : moist < 60 ? '#8a5a33' : '#5f3c1e';
+  const soilLight = moist < 30 ? '#dcbf92' : moist < 60 ? '#a06b3d' : '#7a4e28';
+  // grassy rim
+  g.fillStyle = '#5da244';
+  rr(g, BED_X - 8, y - 8, BED_W + 16, BED_H + 22, 12); g.fill();
+  g.fillStyle = '#79b657';
+  rr(g, BED_X - 8, y - 8, BED_W + 16, 12, 6); g.fill();
+  // soil
+  g.fillStyle = soil;
+  rr(g, BED_X, y, BED_W, BED_H + 8, 10); g.fill();
+  g.fillStyle = soilLight;
+  rr(g, BED_X + 6, y + 6, BED_W - 12, 10, 5); g.fill();
+  // dry soil cracks when thirsty
+  if (moist < 30) {
+    g.strokeStyle = '#8a6a42'; g.lineWidth = 2;
+    for (const [cx, cy] of [[BED_X + 120, y + 40], [BED_X + 420, y + 55], [BED_X + 700, y + 38]]) {
+      g.beginPath(); g.moveTo(cx - 14, cy); g.lineTo(cx, cy + 8); g.lineTo(cx + 12, cy - 2);
+      g.moveTo(cx, cy + 8); g.lineTo(cx - 4, cy + 16); g.stroke();
+    }
+  }
+  // moist sheen
+  if (moist >= 60) {
+    g.fillStyle = 'rgba(255,255,255,0.18)';
+    rr(g, BED_X + 10, y + 26, BED_W - 20, 8, 4); g.fill();
+  }
+  // plot dividers: low wooden edging between plots
+  g.fillStyle = '#6b4a2a';
+  for (let p = 1; p < 4; p++) g.fillRect(BED_X + p * PLOT_W - 2, y + 4, 4, BED_H);
+  // plants
+  for (let p = 0; p < 4; p++) {
+    const plot = bed.plots[p];
+    const px = BED_X + p * PLOT_W + PLOT_W / 2;
+    const py = y + BED_H + 6;
+    if (!plot.cropId) {
+      // empty plot: faint furrow rows, an invitation to plant
+      g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 2;
+      for (const fy of [y + 30, y + 50, y + 70]) {
+        g.beginPath(); g.moveTo(BED_X + p * PLOT_W + 18, fy); g.lineTo(BED_X + (p + 1) * PLOT_W - 18, fy); g.stroke();
+      }
+      continue;
+    }
+    const crop = cropById(plot.cropId);
+    const stage = stageOf(plot.progress);
+    const sprite = sprites.plants[crop.id][stage];
+    const bounce = stage === 3 ? Math.sin(t * 3 + p) * 2 : 0;
+    const sway = Math.sin(t * 1.4 + p * 1.7 + bedIdx) * 2;
+    const size = stage === 0 ? 54 : stage === 1 ? 74 : stage === 2 ? 88 : 96;
+    g.drawImage(sprite, px - size / 2 + sway, py - size + bounce, size, size);
+    // stage tag: small leaf-bud marker for growing, READY tag for harvest
+    if (stage === 3) {
+      g.fillStyle = '#f7c948';
+      rr(g, px - 30, py - size - 20, 60, 18, 9); g.fill();
+      g.lineWidth = 1.5; g.strokeStyle = OUTLINE; g.stroke();
+      text(g, 'READY!', px, py - size - 7, 'bold 11px Georgia, serif', '#5a3a08', 'center');
+    } else {
+      text(g, ['SEED', 'LEAFY', 'BLOOM'][stage], px, py - size - 6, 'bold 10px Georgia, serif', 'rgba(255,255,255,0.85)', 'center');
+    }
+    // Pollinator Synergy: glowing bee + x2 POLLINATED over a fruit neighbour
+    if (isPollinated(state, bedIdx, p)) {
+      const bx = px + 34 + Math.sin(t * 5 + p) * 5, by = py - size - 34 + Math.cos(t * 4 + p) * 4;
+      g.save(); g.globalAlpha = 0.5 + 0.3 * Math.sin(t * 6);
+      g.fillStyle = '#ffe9a8';
+      g.beginPath(); g.arc(bx, by, 22, 0, Math.PI * 2); g.fill(); g.restore();
+      g.drawImage(sprites.bee, bx - 20, by - 20, 40, 40);
+      g.fillStyle = '#7a4a00';
+      rr(g, px - 46, py - size - 42, 92, 18, 9); g.fill();
+      g.fillStyle = '#ffe9a8';
+      text(g, '×2 POLLINATED', px, py - size - 29, 'bold 11px Georgia, serif', '#ffe9a8', 'center');
+    }
+  }
+  // soil status tag at the bed's left end (colour + icon, numbers in panel)
+  const tagY = y - 26;
+  g.fillStyle = 'rgba(42,31,20,0.85)';
+  rr(g, BED_X - 176, tagY, 168, 20, 10); g.fill();
+  text(g, `BED ${bedIdx + 1}`, BED_X - 168, tagY + 14, 'bold 12px Georgia, serif', '#ffe9a8');
+  drawDropletMini(g, BED_X - 108, tagY + 10);
+  text(g, `${moist}%`, BED_X - 98, tagY + 14, 'bold 12px Georgia, serif', moist < 30 ? '#ffb36b' : '#bfe3ff');
+  drawLeafMini(g, BED_X - 62, tagY + 10);
+  text(g, `${fert}%`, BED_X - 52, tagY + 14, 'bold 12px Georgia, serif', fert < 25 ? '#ffb36b' : '#bfe3a8');
+  if (bed.sameStreak >= 2) text(g, '⚠ SAME CROP!', BED_X + BED_W + 10, tagY + 14, 'bold 11px Georgia, serif', '#ff9d5c');
+  else if (bed.lastCropId) text(g, 'ROTATED ✓', BED_X + BED_W + 10, tagY + 14, 'bold 11px Georgia, serif', '#bfe3a8');
+}
+
+function drawDropletMini(g, x, y) {
+  g.fillStyle = '#7ec8e8';
+  g.beginPath(); g.moveTo(x, y - 6); g.quadraticCurveTo(x + 5, y + 1, x, y + 6);
+  g.quadraticCurveTo(x - 5, y + 1, x, y - 6); g.fill();
+}
+function drawLeafMini(g, x, y) {
+  g.fillStyle = '#7cb85e';
+  g.beginPath(); g.moveTo(x, y + 5); g.quadraticCurveTo(x + 8, y - 4, x, y - 7);
+  g.quadraticCurveTo(x - 8, y - 4, x, y + 5); g.fill();
+}
+
+function drawTopStrip(g, state, ui, t) {
+  const cal = calendarView(state.seed, state.day);
+  const pal = SEASON_PALETTE[cal.season];
+  g.fillStyle = '#fff6dd';
+  g.fillRect(0, 0, W, TOP);
+  g.fillStyle = '#e9c46a';
+  g.fillRect(0, TOP - 4, W, 4);
+  text(g, 'TERRACE ALMANAC', 16, 30, 'bold 26px Georgia, serif', '#3a2a18');
+  text(g, '5 Crops · 4 Stages · 36 Days', 16, 52, '13px Georgia, serif', '#7a5a33');
+  // season calendar strip
+  const cx = 470;
+  text(g, `${cal.season.toUpperCase()} · DAY ${cal.dayInSeason}/12`, cx, 28, 'bold 22px Georgia, serif', '#3a2a18', 'center');
+  drawWeatherIcon(g, cal.weatherToday, cx - 190, 22);
+  text(g, `Today: ${cal.weatherToday}`, cx - 172, 27, '15px Georgia, serif', '#3a2a18');
+  drawWeatherIcon(g, cal.weatherTomorrow === 'Festival' ? 'Sunny' : cal.weatherTomorrow, cx + 130, 22);
+  text(g, cal.weatherTomorrow === 'Festival' ? 'Tomorrow: FESTIVAL!' : `Tomorrow: ${cal.weatherTomorrow}`, cx + 148, 27, '15px Georgia, serif', '#3a2a18');
+  text(g, `Season bonus: ${cal.bonusCropName} ★`, cx, 52, '14px Georgia, serif', '#8a5a12', 'center');
+  // coins + festival bar
+  const fx = 1000;
+  g.fillStyle = '#f7c948';
+  g.beginPath(); g.arc(fx, 22, 11, 0, Math.PI * 2); g.fill();
+  g.lineWidth = 2; g.strokeStyle = '#8a5a12'; g.stroke();
+  text(g, 'C', fx, 27, 'bold 13px Georgia, serif', '#8a5a12', 'center');
+  text(g, `${state.coins}`, fx + 18, 28, 'bold 20px Georgia, serif', '#3a2a18');
+  const prog = Math.min(1, festivalProgress(state.festivalValue));
+  text(g, `HARVEST FESTIVAL  ${state.festivalValue} / ${FESTIVAL_GOAL}`, fx - 10, 52, 'bold 12px Georgia, serif', '#8a5a12', 'right');
+  g.fillStyle = '#e0cfa8';
+  rr(g, fx + 6, 42, 150, 14, 7); g.fill();
+  g.fillStyle = prog >= 1 ? '#7cb85e' : '#f0a868';
+  rr(g, fx + 6, 42, 150 * prog, 14, 7); g.fill();
+}
+
+function drawBottomStrip(g, state, sprites, ui) {
+  g.fillStyle = '#5f3c1e';
+  g.fillRect(0, GARDEN_BOTTOM, W, H - GARDEN_BOTTOM);
+  g.fillStyle = '#7a4e28';
+  g.fillRect(0, GARDEN_BOTTOM, W, 4);
+  text(g, 'SEED & HARVEST INVENTORY — click a seed, then click a plot to plant', 16, GARDEN_BOTTOM + 22, 'bold 12px Georgia, serif', '#ffe9a8');
+  const L = layout();
+  for (const card of L.seedCards) {
+    const crop = cropById(card.cropId);
+    const selected = ui.selectedSeed === card.cropId;
+    const afford = state.seeds[card.cropId] > 0;
+    g.fillStyle = selected ? '#fff3cf' : '#fff6dd';
+    rr(g, card.x, card.y, card.w, card.h, 10); g.fill();
+    if (selected) { g.lineWidth = 3; g.strokeStyle = '#f0a868'; g.stroke(); }
+    else { g.lineWidth = 1.5; g.strokeStyle = '#c9a06b'; g.stroke(); }
+    g.drawImage(sprites.plants[crop.id][2], card.x + 34, card.y + 6, 80, 80);
+    text(g, crop.name, card.x + card.w / 2, card.y + 102, 'bold 14px Georgia, serif', '#3a2a18', 'center');
+    text(g, `Seeds ×${state.seeds[card.cropId]}  ·  ${crop.seedCost}c each`, card.x + card.w / 2, card.y + 120, '12px Georgia, serif', '#7a5a33', 'center');
+    text(g, `${crop.daysToGrow}d · ${crop.season}`, card.x + card.w / 2, card.y + 136, '12px Georgia, serif', '#7a5a33', 'center');
+    if (!afford) {
+      g.fillStyle = 'rgba(90,40,10,0.55)';
+      rr(g, card.x, card.y, card.w, card.h, 10); g.fill();
+      text(g, 'BUY MORE', card.x + card.w / 2, card.y + 78, 'bold 13px Georgia, serif', '#fff3cf', 'center');
+    }
+  }
+  // harvest basket + sell hint
+  g.drawImage(sprites.basket, 792, 566, 60, 60);
+  let hx = 792;
+  text(g, 'HARVEST', hx, 640, 'bold 12px Georgia, serif', '#ffe9a8');
+  const held = CROPS.filter((c) => state.harvest[c.id] > 0);
+  text(g, held.length ? held.map((c) => `${c.name} ×${state.harvest[c.id]}`).join('  ') : 'basket empty — harvest ripe crops!', 792, 662, '13px Georgia, serif', '#fff3cf');
+  // buttons
+  for (const b of L.buttons) {
+    const hover = ui.hoverButton === b.id;
+    g.fillStyle = b.id === 'nextday' ? '#5da244' : b.id === 'sell' ? '#f0a868' : b.id === 'water' ? '#5aa8d8' : '#fff6dd';
+    rr(g, b.x, b.y, b.w, b.h, 10); g.fill();
+    g.lineWidth = hover ? 3 : 1.5; g.strokeStyle = hover ? '#3a2a18' : '#c9a06b'; g.stroke();
+    const label = b.id === 'sound' ? `SOUND: ${ui.soundOn ? 'ON' : 'OFF'}` : b.id === 'save' ? `SAVED ✓ DAY ${state.day}` : b.label;
+    text(g, label, b.x + b.w / 2, b.y + 32, 'bold 14px Georgia, serif', b.id === 'almanac' || b.id === 'sound' || b.id === 'save' ? '#3a2a18' : '#fff6dd', 'center');
+  }
+}
+
+export function render(g, state, sprites, ui, t) {
+  const cal = calendarView(state.seed, state.day);
+  const pal = SEASON_PALETTE[cal.season];
+  // sky
+  const sky = g.createLinearGradient(0, TOP, 0, GARDEN_BOTTOM);
+  sky.addColorStop(0, pal.skyTop); sky.addColorStop(1, pal.skyBot);
+  g.fillStyle = sky; g.fillRect(0, TOP, W, GARDEN_BOTTOM - TOP);
+  drawSun(g, t, cal.season);
+  const rng = mulberry32(state.seed * 31 + 5);
+  for (let i = 0; i < 3; i++) {
+    const cx = ((rng() * 900 + i * 380 + t * 6) % 1250) - 40;
+    drawCloud(g, cx, 100 + i * 26, 0.9 + i * 0.15);
+  }
+  // distant hills + grass
+  g.fillStyle = pal.hill;
+  g.beginPath(); g.moveTo(0, 250); g.quadraticCurveTo(320, 180, 640, 235); g.quadraticCurveTo(960, 285, 1280, 210);
+  g.lineTo(1280, GARDEN_BOTTOM); g.lineTo(0, GARDEN_BOTTOM); g.closePath(); g.fill();
+  g.fillStyle = pal.grass; g.fillRect(0, 300, W, GARDEN_BOTTOM - 300);
+  // fence + tree
+  g.drawImage(sprites.fence, 180, 150, 200, 130);
+  g.drawImage(sprites.fence, 820, 150, 200, 130);
+  const sway = Math.sin(t * 0.9) * 0.02;
+  g.save(); g.translate(110, 330); g.rotate(sway); g.drawImage(sprites.tree, -85, -230, 170, 230); g.restore();
+  // beds
+  for (let b = 0; b < 3; b++) drawBed(g, state, sprites, b, t, ui);
+  // gardener (watering pose while the animation runs)
+  const watering = ui.waterAnim > 0;
+  g.drawImage(watering ? sprites.gardenerWatering : sprites.gardenerIdle, GARDENER_X, GARDENER_Y, GARDENER_S, GARDENER_S);
+  if (watering) {
+    // droplets arcing from the can toward the beds
+    for (let i = 0; i < 10; i++) {
+      const p = ((t * 2 + i * 0.13) % 1);
+      const dx = GARDENER_X + 130 - p * 260, dy = GARDENER_Y + 60 + p * p * 130;
+      g.fillStyle = 'rgba(126,200,232,0.9)';
+      g.beginPath(); g.ellipse(dx, dy, 3, 5.5, 0, 0, Math.PI * 2); g.fill();
+    }
+  }
+  // butterfly drifting over the beds
+  const bfx = 300 + ((t * 22) % 700), bfy = 170 + Math.sin(t * 1.7) * 22;
+  g.drawImage(sprites.butterfly, bfx, bfy, 44, 44);
+  // top + bottom strips
+  drawTopStrip(g, state, ui, t);
+  drawBottomStrip(g, state, sprites, ui);
+  // toast
+  if (ui.toast && t < ui.toast.until) {
+    g.fillStyle = 'rgba(42,31,20,0.88)';
+    const tw = g.measureText(ui.toast.text).width + 36;
+    rr(g, (W - tw) / 2, 78, tw, 34, 17); g.fill();
+    text(g, ui.toast.text, W / 2, 101, 'bold 15px Georgia, serif', '#ffe9a8', 'center');
+  }
+}
+
+const G = typeof globalThis !== 'undefined' ? globalThis : self;
+G.TA = G.TA || {};
+G.TA.gardenRenderer = { W, H, layout, render };
