@@ -26,17 +26,17 @@ function leafShape(g, x, y, angle, len, col) {
   g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.5, -len * 0.4, 0, -len); g.quadraticCurveTo(-len * 0.5, -len * 0.4, 0, 0); g.closePath();
   g.fillStyle = col; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#5a3a18'; g.stroke(); g.restore();
 }
-function cornerOrnament(g, x, y, sx, sy) {
+function cornerOrnament(g, x, y, sx, sy, sc = 1) { // sc shrinks the ornament toward its corner (top pair 0.55: keeps clear of the title + close line)
   g.strokeStyle = '#6b4a2a'; g.lineWidth = 2.5;
-  g.beginPath(); g.arc(x + 26 * sx, y + 26 * sy, 14, 0, Math.PI * 1.5); g.stroke(); // curling vine
+  g.beginPath(); g.arc(x + 26 * sx * sc, y + 26 * sy * sc, 14 * sc, 0, Math.PI * 1.5); g.stroke(); // curling vine
   for (const [lx, ly, la, ll, col] of [[14, 10, -0.6, 16, '#d9730d'], [26, 6, 0.2, 18, '#c9a227'], [8, 24, -1.2, 14, '#b5502e']]) {
-    leafShape(g, x + lx * sx, y + ly * sy, la * sx * sy, ll, col);
+    leafShape(g, x + lx * sx * sc, y + ly * sy * sc, la * sx * sy, ll * sc, col);
   }
 }
 function woodFrame(g, x, y, w, h) {
   g.lineWidth = 10; g.strokeStyle = '#5f3c1e'; rr(g, x - 5, y - 5, w + 10, h + 10, 20); g.stroke();
   g.lineWidth = 2; g.strokeStyle = '#e9c46a'; rr(g, x + 4, y + 4, w - 8, h - 8, 14); g.stroke();
-  cornerOrnament(g, x, y, 1, 1); cornerOrnament(g, x + w, y, -1, 1);
+  cornerOrnament(g, x, y, 1, 1, 0.55); cornerOrnament(g, x + w, y, -1, 1, 0.55);
   cornerOrnament(g, x, y + h, 1, -1); cornerOrnament(g, x + w, y + h, -1, -1);
 }
 
@@ -143,7 +143,7 @@ export function drawFestival(g, state, sprites) {
   y += 40;
   g.drawImage(sprites.basket, px + 40, y - 10, 64, 64);
   g.drawImage(sprites.plants['goldpumpkin'][3], px + pw - 104, y - 10, 64, 64); // pumpkin pile by the basket
-  text(g, 'The basket is full and the terrace rests. Play again: rotate better, grade higher.', px + 120, y + 22, '14px Georgia, serif', '#7a5a33');
+  text(g, 'The basket is empty and the terrace rests. Play again: rotate better, grade higher.', px + 120, y + 22, '14px Georgia, serif', '#7a5a33');
   text(g, 'Press R to start a new 36-day season', px + pw / 2, py + ph - 22, 'bold 14px Georgia, serif', '#8a5a12', 'center');
 }
 
