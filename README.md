@@ -10,7 +10,7 @@ A complete gardening game for the [make.fun best-gardening-game bounty](https://
 
 1. **Read the calendar** (top strip): season, Day X/12, today's weather, tomorrow's weather, the season pick crop.
 2. **Click a seed card**, then **click a plot** to plant it. Click a ripe crop to harvest it.
-3. **WATER** raises every bed's moisture. Rain waters for free — don't waste a watering the day before rain.
+3. **WATER** raises every bed's moisture. Rain waters for free. (Water itself is free and unlimited — see REVIEW defect 12 — so there is no watering to "waste".)
 4. **SELL HARVEST** banks coins and fills the festival bar. **NEXT DAY** grows the crops, steps the soil overnight, and saves.
 5. **ALMANAC** opens the crop table + rotation guide. Keys: `1–5` select seed, `W` water, `N` next day, `S` sell, `A` almanac, `R` restart after the festival.
 
@@ -80,10 +80,10 @@ node tools/capture_shots.mjs           # Playwright capture of the 4 shots
 
 ## Screenshots (real gameplay, seed 7, one sequential run)
 
-- `01-cover-garden.png` — Spring Day 4: all four growth stages at once, all five species at once (Moonberry leafy in bed 1's first plot), gardener watering, two ×2 POLLINATED tomatoes, bed 3's monoculture border already orange.
+- `01-cover-garden.png` — Spring Day 4: all four growth stages at once, all five species at once (Moonberry leafy in bed 1's first plot, now teal-blue #2e6b8a), gardener watering, two pollinated tomato plots (b0p3 is only a stage-1 sprout — its ×2 pill floats ~40px above it; b1p1 is Ready), bed 3's soil-tag outline already orange (monoculture).
 - `02-seed-almanac.png` — the almanac open over Day 4: crop table + rotation guide, in the carved-wood frame.
-- `03-harvest-growth.png` — Spring Day 9, the same plots: pumpkin 0→2, starbloom 2→3, moonberry leafy→blooming (0.41→0.996), sunpetal anchor still Ready, coins 30 → 98, festival 68/400 — the Day-9 harvest (Sunpetal ×4 + Ember Tomato ×6, 58 value) is sold in the frame, basket empty after the sale.
-- `04-victory-summary.png` — Day 36 Harvest Festival: grade S, 816/400, season recaps, in the carved-wood frame with laurel.
+- `03-harvest-growth.png` — Spring Day 9, the same plots: pumpkin 0→2, starbloom 2→3, moonberry leafy→blooming (0.41→0.996), sunpetal anchor still Ready, coins 30 → 98, festival 0 → 68/400 across the two frames — the Day-9 harvest (Sunpetal ×4 + Ember Tomato ×6, 58 value) is sold in the frame, basket empty after the sale; two harvested plots replanted (tomato + sunpetal sprouts, stage 0), so only 2 plots stand empty. Rain day: rain streaks across the garden, no sun.
+- `04-victory-summary.png` — Day 36 Harvest Festival: grade S, 816/400, season recaps, in the carved-wood frame with laurel; the basket line now reads "empty", matching the HUD.
 
 ## Run it
 

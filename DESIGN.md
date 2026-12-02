@@ -14,26 +14,35 @@ below is a check the build was held to, not an aspiration.
    Carry-Over: a Starbloom beside a fruit crop doubles its pick, and
    moisture + fertility carry between days, restored by rotation and
    drained by monoculture. The hook must be *visible* (bee + ×2
-   POLLINATED label; soil colour + % tags; rotated vs drained beds in one
-   frame), not just described in the README.
+   POLLINATED label; soil % tags; rotated vs drained beds in one
+   frame), not just described in the README. NOTE (corrected): soil
+   COLOUR does not carry the story in the shipped shots — every bed
+   is wet (moisture ≥60%) so all three read #5f3c1e in both frames; the
+   moisture/fertility story is carried by the % tags and the orange
+   tag outline on the monoculture bed, not by the soil tint.
 3. **A WIN state you can see from Day 1.** The Harvest Festival bar sits
    in the top strip from the first morning; Day 36 judges the total sold
    value into a grade (S/A/B/C). No festival, no game.
 4. **Growth you can see happening between screenshots.** Shot 01 (Spring
    Day 4) and shot 03 (Spring Day 9) are the *same run, same plots*:
-   seedlings become ripe plants, coins move 30 → 98 (festival 10 → 68),
+   seedlings become ripe plants, coins move 30 → 98 (festival 0 → 68
+   frame-to-frame — the HUD reads 0/400 in shot 01, 68/400 in shot 03),
    and the Day-9 harvest (Sunpetal ×4 + Ember Tomato ×6, 58 value) is sold
    in the frame — the basket was full just before the sell, asserted
    pre-sell by mission_driver. If the two shots could be from different
    games, the bar is missed.
 5. **Readable at judge size.** The cover must still read as a gardening
-   game at 768×480 and at 300px wide: beds as hero (~70% of the middle),
-   gardener + copper can + water visible, HUD as thin strips that never
-   cover the plants. No overlapping text anywhere, at any size.
+   game at 768×480 and at 300px wide: beds readable as the garden's core
+   (measured ~28.5% of the frame — 810×330px of 1280×720 — NOT the
+   "~70% of the middle" this bar used to claim), gardener + copper can +
+   water visible, HUD as thin strips that never cover the plants. No
+   overlapping text anywhere, at any size.
 6. **Art: layered real-world forms, never plain geometry.** OffscreenCanvas
    HD sprite baker, 128×128, 2px dark outline, 3-tone cel-shading, warm
    botanical palette. A gardener with a straw hat and a copper can; five
-   species distinguishable by silhouette + colour + fruit at every stage;
+   species distinguishable by silhouette + colour + fruit at stages 2–3
+   (at stage 0 all species are the same sprout, at stage 1 they differ
+   only by leaf tint + tag — the old "at every stage" claim was wrong);
    a wooden fence, a swaying leafy tree, a butterfly, watering droplets.
    A triangle tree or a circle tomato is a fail.
 7. **Structure the judge can outline.** One file, one job, named for what
@@ -57,8 +66,9 @@ below is a check the build was held to, not an aspiration.
   today / tomorrow weather | season pick | festival bar.
 - Garden (64–556): sky, fence, tree, three terraced beds (the hero),
   gardener at right with the copper can, butterfly, bees on pollinated
-  plants. Soil colour is the moisture state; the bed tag carries the
-  numbers (💧 moisture % · 🌱 fertility %).
+  plants. Soil colour encodes moisture in principle (dry #c9a06b / mid
+  #8a5a33 / wet #5f3c1e) but in the shipped shots every bed is wet, so
+  all three read #5f3c1e; the bed tag carries the numbers (💧 moisture % · 🌱 fertility %).
 - Bottom strip (556–720): five seed cards (click to select, click again
   to buy when empty) | harvest basket | WATER / NEXT DAY / SELL /
   ALMANAC / SOUND / SAVE.
