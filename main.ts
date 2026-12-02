@@ -43,6 +43,10 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  const terraceAlmanacName = 'Terrace Almanac';
+  const terraceAlmanacVersion = '2.2';
+  const terraceAlmanacDossierPath = join(out, 'dossier.json');
+  console.log(`${terraceAlmanacName} v${terraceAlmanacVersion} dossier ready at ${terraceAlmanacDossierPath}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
