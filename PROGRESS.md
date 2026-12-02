@@ -15,6 +15,9 @@ Repo: https://github.com/meongs123/terrace-almanac (public, MIT, created 2 Des 2
 | `db86cef` | game: almanac overlay, HUD clicks/keys, synth audio, main boot + shot scenes; fix soil rotation per-bed |
 | `6348f2f` | probes: 5 suites green; stagger day-2 planting for 4 stages on day 4 |
 | `ca066c5` | visual: fix strip overlaps, fence strip, almanac notes, cloud outlines; shot plan seeds fixed (coins 30→151) |
+| `3d9bca3` | fix(redteam-1,4): gardener 170→200px, bigger copper can, water droplets 5×9 solid #1f8fd0; HUD 'Bonus:' → 'Season pick:' |
+| `bb3ecf4` | fix(redteam-2,3): shot plan v2 — b0p1 anchor, bed 3 monoculture, bed 3 dry from Day 5, Day-9 harvest without sell (basket full); Day-9 coins 30→48, festival 18 |
+| `330de44` | shots: re-capture all 4 after Red Team fixes; capture 2× sha256-identical, no console errors |
 
 ## Modules (all < 350 lines)
 
@@ -41,16 +44,16 @@ Repo: https://github.com/meongs123/terrace-almanac (public, MIT, created 2 Des 2
 | probe_soil_carryover | 12 | ALL GREEN — moisture carries (80 + rain delta); rotation +8 / monoculture −8 / mixed 0 / fallow +4; rain waters free; starbloom +6 |
 | probe_season_calendar | 26 | ALL GREEN — 36 = 3×12; bonus Spring Sunpetal / Summer Moonberry / Autumn Golden Pumpkin; grades C 400 / B 450 / A 550 / S 700; forecast stable |
 | probe_inventory | 19 | ALL GREEN — plant/buy/harvest/sell rules; pollinated ×2 units (6 vs 3); save/load round-trip exact |
-| mission_driver | 13 | ALL GREEN — Day 4 all 4 stages at once; Day 9 coins 30 → 151, 4 ripe plots, pumpkin 0→2; full run WON grade S, festival 816/400, coins 663, 144 units, 12 pollinated, 48 rotations; 2× serialize byte-identical |
+| mission_driver | 24 | ALL GREEN — Day 4 all 4 stages at once, bed 3 sameStreak 2, 2 pollinated tomatoes; Day 9 coins 30 → 48, festival 18, basket Sunpetal ×4 + Tomato ×6, 4 ripe plots, pumpkin 0→2, starbloom 2→3, anchor still Ready, bed 3 sameStreak 7 / fertility 0; full run WON grade S, festival 816/400, coins 663, 144 units, 12 pollinated, 48 rotations; 2× serialize byte-identical |
 
 ## Screenshots (1280×720, real gameplay, seed 7)
 
 | File | Bytes | SHA-256 (first 16) |
 |---|---|---|
-| 01-cover-garden.png | 179,018 (174.8 KiB) | 73a7e11fd9d36497 |
-| 02-seed-almanac.png | 160,377 (156.6 KiB) | 84c8468803de948f |
-| 03-harvest-growth.png | 176,412 (172.3 KiB) | 664b861bf5604fbd |
-| 04-victory-summary.png | 138,871 (135.6 KiB) | 30182e156ec19338 |
+| 01-cover-garden.png | 197,213 (192.6 KiB) | 715cd9b9139a8c3d |
+| 02-seed-almanac.png | 163,093 (159.3 KiB) | 17ad85c9a9c3223a |
+| 03-harvest-growth.png | 171,282 (167.3 KiB) | 566e5ed4de2ddd33 |
+| 04-victory-summary.png | 142,820 (139.5 KiB) | 3c60add354980885 |
 
 All ≤ 256 KiB, no console errors on load. 768×480 + 300px readability captures in /tmp/terrace-shots/.
 
@@ -62,3 +65,4 @@ All ≤ 256 KiB, no console errors on load. 768×480 + 300px readability capture
 4. Day-2 staggered planting added so Day 4 shows all 4 stages at once.
 5. Shot plan fixed twice after the ledger showed silent failures (seeds spent, crops unripe) — coins now 30 → 151 as asserted.
 6. Layout pass after looking at real captures: top/bottom strip overlaps, hidden fence, overflowing almanac notes, invisible cloud icon.
+7. Red Team fixes (2 Des): gardener 170→200px + bigger can + solid water droplets; HUD label 'Bonus:' → 'Season pick:'; shot plan v2 (b0p1 anchor, bed-3 monoculture, bed 3 dry from Day 5, Day-9 harvest without sell) — Day-9 numbers superseded: coins 30→48 (was 151), festival 18/400 (was 121), basket Sunpetal ×4 + Ember Tomato ×6. README 'careless ~250' corrected to 'neglected ~50' per Red Team simulation (48–63).

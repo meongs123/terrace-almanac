@@ -21,7 +21,8 @@ below is a check the build was held to, not an aspiration.
    value into a grade (S/A/B/C). No festival, no game.
 4. **Growth you can see happening between screenshots.** Shot 01 (Spring
    Day 4) and shot 03 (Spring Day 9) are the *same run, same plots*:
-   seedlings become ripe plants and coins jump 30 → 151. If the two shots
+   seedlings become ripe plants, coins move 30 → 48, and the basket fills
+   (Sunpetal ×4 + Ember Tomato ×6, 58 value unsold at the shot). If the two shots
    could be from different games, the bar is missed.
 5. **Readable at judge size.** The cover must still read as a gardening
    game at 768×480 and at 300px wide: beds as hero (~70% of the middle),
@@ -51,7 +52,7 @@ below is a check the build was held to, not an aspiration.
 ## Layout (1280×720)
 
 - Top strip (0–64): title | season + Day X/12 | coins; subtitle |
-  today / tomorrow weather | season bonus | festival bar.
+  today / tomorrow weather | season pick | festival bar.
 - Garden (64–556): sky, fence, tree, three terraced beds (the hero),
   gardener at right with the copper can, butterfly, bees on pollinated
   plants. Soil colour is the moisture state; the bed tag carries the

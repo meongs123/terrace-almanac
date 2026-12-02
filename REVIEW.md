@@ -9,17 +9,21 @@ screenshots at full size, 768×480 and 300px.
   the same verbs a player uses (plant/water/harvest/sell/endDay) and wins
   the festival: grade S, 816/400, coins 663. No console errors on any shot.
 - **All four required elements in shot 01.** Beds at four stages at once
-  (Day-4 stage list `[3,3,3,1,1,1,3,2,0,1,3,0]` — stages 0, 1, 2, 3 all
+  (Day-4 stage list `[3,3,3,1,0,1,3,2,3,3,3,3]` — stages 0, 1, 2, 3 all
   present); gardener with copper can + visible water stream; seed &
   harvest inventory strip; season calendar strip (Spring Day 4/12,
-  Today: Windy, Tomorrow: Cloudy, Bonus: Sunpetal).
-- **Hook visible, not just claimed.** Shot 01: tomato beside a blooming
-  Starbloom carries the ×2 POLLINATED label + bee glow. Shot 03: two
-  pollinated plants carry it. Soil tags show moisture/fertility per bed
-  (82%/50% etc.); rotation border is green, monoculture would be orange.
+  Today: Windy, Tomorrow: Cloudy, Season pick: Sunpetal).
+- **Hook visible, not just claimed.** Shot 01: two tomatoes beside
+  blooming Starblooms carry the ×2 POLLINATED label + bee glow. Shot 03:
+  the replanted Golden Pumpkin beside the Day-2 Starbloom carries it.
+  Soil tags show moisture/fertility per bed; bed 3's border is orange in
+  both shots (sameStreak 2 on Day 4, 7 on Day 9; fertility 44% → 0%,
+  moisture 82% → 65% while beds 1–2 stay 82% / 54–58%).
 - **Growth between shots is real.** Shots 01 and 03 are the same run
-  (seed 7), same plots: pumpkin 0→2, tomato 1→harvested, coins 30→151,
-  festival 0→121. Asserted by mission_driver, not eyeballed.
+  (seed 7), same plots: pumpkin (bed 2) 0→2, starbloom (bed 2) 2→3,
+  sunpetal anchor still Ready in both frames, tomato 1→harvested,
+  coins 30→48, festival 0→18, basket Sunpetal ×4 + Ember Tomato ×6
+  (58 value, unsold at the shot). Asserted by mission_driver, not eyeballed.
 - **Determinism proved.** Two full 36-day runs serialize identically
   (3,250 bytes each); weather forecast stable across runs.
 - **Numbers true.** 5 crops, 4 stages, 36 days read from the catalog
@@ -62,7 +66,7 @@ screenshots at full size, 768×480 and 300px.
    for judging; real players learn in under a minute.
 6. **Auto-player reaches grade S (816).** A near-optimal bot wins the
    top grade, so the festival goal (400) is easy for perfect play. A
-   human who never rotates or waters lands near 250 (no grade), so the
+   human who never rotates or waters lands near 50 (no grade), so the
    skill gap is real — but the ceiling could be higher. Cost: small —
    criterion 2 rewards the systems, not the difficulty; the grade bands
    are honest about it in the README.

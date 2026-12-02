@@ -8,7 +8,7 @@ A complete gardening game for the [make.fun best-gardening-game bounty](https://
 
 ## How to play
 
-1. **Read the calendar** (top strip): season, Day X/12, today's weather, tomorrow's weather, the season's bonus crop.
+1. **Read the calendar** (top strip): season, Day X/12, today's weather, tomorrow's weather, the season pick crop.
 2. **Click a seed card**, then **click a plot** to plant it. Click a ripe crop to harvest it.
 3. **WATER** raises every bed's moisture. Rain waters for free — don't waste a watering the day before rain.
 4. **SELL HARVEST** banks coins and fills the festival bar. **NEXT DAY** grows the crops, steps the soil overnight, and saves.
@@ -29,7 +29,7 @@ festival goal             = 400
 grade                     = S ≥ 700 · A ≥ 550 · B ≥ 450 · C ≥ 400
 ```
 
-A careless run lands near 250 (no grade). The deterministic auto-player wins at 816 (grade S). A good human rotation run lands 450–550.
+A neglected run lands near 50 (no grade). The deterministic auto-player wins at 816 (grade S). A good human rotation run lands 450–550.
 
 ## The five crops
 
@@ -72,7 +72,7 @@ screenshots/            — 4 real gameplay shots, 1280×720, ≤256 KiB
 ```
 node tools/probe_growth.mjs            # stages, rates, determinism
 node tools/probe_soil_carryover.mjs    # moisture/fertility carry, rotation
-node tools/probe_season_calendar.mjs   # 3×12 calendar, bonus, grades
+node tools/probe_season_calendar.mjs   # 3×12 calendar, season pick, grades
 node tools/probe_inventory.mjs         # seeds, plant/harvest/sell, x2
 node tools/mission_driver.mjs          # full 36-day playthrough, festival WON
 node tools/capture_shots.mjs           # Playwright capture of the 4 shots
@@ -80,9 +80,9 @@ node tools/capture_shots.mjs           # Playwright capture of the 4 shots
 
 ## Screenshots (real gameplay, seed 7, one sequential run)
 
-- `01-cover-garden.png` — Spring Day 4: all four growth stages at once, gardener watering, ×2 POLLINATED tomato.
+- `01-cover-garden.png` — Spring Day 4: all four growth stages at once, gardener watering, two ×2 POLLINATED tomatoes, bed 3's monoculture border already orange.
 - `02-seed-almanac.png` — the almanac open over Day 4: crop table + rotation guide.
-- `03-harvest-growth.png` — Spring Day 9, the same plots: ripe and ready, coins 30 → 151, festival 121/400.
+- `03-harvest-growth.png` — Spring Day 9, the same plots: pumpkin 0→2, starbloom 2→3, sunpetal anchor still Ready, coins 30 → 48, festival 18/400, basket holds Sunpetal ×4 + Ember Tomato ×6 (58 value, sold after the shot).
 - `04-victory-summary.png` — Day 36 Harvest Festival: grade S, 816/400, season recaps.
 
 ## Run it

@@ -6,7 +6,7 @@ import { CROPS, DAYS_PER_SEASON, SEASONS, TOTAL_DAYS } from './1-cropCatalog.js'
 import { seasonOfDay, weatherForDay } from './2-soilAndWeather.js';
 
 // Festival goal: total harvest value (coins earned from selling) by Day 36.
-// Tuned against the mission driver: a careless run lands ~250, a good
+// Tuned against the mission driver: a neglected run lands ~50, a good
 // rotation run ~450-550, a great pollinated run ~700+. See README.
 export const FESTIVAL_GOAL = 400;
 export const GRADE_BANDS = [
