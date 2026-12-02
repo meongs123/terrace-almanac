@@ -77,7 +77,7 @@ function bakePlant(crop, stage) {
   const [c, g] = cv();
   const cx = 64, base = 118;
   if (stage === 0) { // seedling: two fresh leaves breaking the soil
-    stem(g, cx, 96, base, [[cx - 2, 104, -2.4, 16], [cx + 2, 104, 2.4, 16]]);
+    stem(g, cx, 58, base, [[cx - 3, 88, -0.7, 32], [cx + 3, 88, 0.7, 32], [cx, 76, 0, 26]]);
     g.fillStyle = '#6b4a2a';
     for (const [sx, sy, sr] of [[52, 114, 3], [74, 116, 2.5], [64, 112, 2]]) disc(g, sx, sy, sr, '#6b4a2a');
     return c;

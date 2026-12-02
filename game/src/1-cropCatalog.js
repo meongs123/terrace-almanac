@@ -38,7 +38,7 @@ export const CROPS = [
     id: 'moonberry', name: 'Moonberry', season: 'Summer', fruit: true,
     daysToGrow: 5, yield: 3, price: 8, seedCost: 5,
     blurb: 'Summer vine fruit. Slow, but the dearest berry on the terrace.',
-    leaf: '#2f6b4f', leafDark: '#1f4a36', leafLight: '#5d9c7a',
+    leaf: '#2e6b8a', leafDark: '#1c4a5e', leafLight: '#5fa8b8',
     bloom: '#e8e2ff', bloomDark: '#b3a1e6', bloomLight: '#ffffff',
     fruitColor: '#6a3fb5', soilEffect: -8, // heavy feeder
   },
