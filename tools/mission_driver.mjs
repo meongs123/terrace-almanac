@@ -15,11 +15,12 @@ function check(name, cond, detail = '') {
 
 const WATER_ALL = [{ type: 'water', bed: 0 }, { type: 'water', bed: 1 }, { type: 'water', bed: 2 }];
 const WATER_01 = [{ type: 'water', bed: 0 }, { type: 'water', bed: 1 }]; // bed 3 left dry from Day 5
-// Mirrors main.js shot plans exactly (Red Team fix 2 Des): bed 3 is a
-// deliberate 4x-sunpetal monoculture, bed 2 carries the pumpkin (stage 0)
-// + Day-2 starbloom (stage 2) anchors, b0p1 is the never-harvested anchor.
+// Mirrors main.js shot plans exactly (v2.2): b0p0 is a Day-1 Moonberry so
+// all five species show on Day 4; bed 3 is a deliberate 4x-sunpetal
+// monoculture, bed 2 carries the pumpkin (stage 0) + Day-2 starbloom
+// (stage 2) anchors, b0p1 is the never-harvested anchor.
 const DAY1 = [
-  ['sunpetal', 0, 0], ['sunpetal', 0, 1], ['starbloom', 0, 2], ['embertomato', 0, 3],
+  ['moonberry', 0, 0], ['sunpetal', 0, 1], ['starbloom', 0, 2], ['embertomato', 0, 3],
   ['goldpumpkin', 1, 0], ['embertomato', 1, 1], ['starbloom', 1, 2],
   ['sunpetal', 2, 0], ['sunpetal', 2, 1], ['sunpetal', 2, 2], ['sunpetal', 2, 3],
 ].map(([crop, bed, plot]) => ({ type: 'plant', bed, plot, crop }));
@@ -42,20 +43,21 @@ const day4 = {
   stages: s.beds.flatMap((b) => b.plots.map((p) => (p.cropId ? stageOf(p.progress) : -1))),
   plots: JSON.stringify(s.beds.map((b) => b.plots.map((p) => p.cropId))),
   beds: s.beds.map((b) => ({ moisture: b.moisture, fertility: b.fertility, sameStreak: b.sameStreak })),
+  species: [...new Set(s.beds.flatMap((b) => b.plots.map((p) => p.cropId).filter(Boolean)))],
 };
 console.log(`      DAY 4: coins=${day4.coins} stages=[${day4.stages.join(',')}]`);
 check('day 4 shows all 4 stages at once', [0, 1, 2, 3].every((st) => day4.stages.includes(st)), `stages=[${day4.stages.join(',')}]`);
 check('bed 3 monoculture border already orange on day 4', day4.beds[2].sameStreak >= 2, `bed3 sameStreak=${day4.beds[2].sameStreak} fertility=${day4.beds[2].fertility}`);
 check('day 4 has two pollinated tomatoes (bee visible twice)', s.beds.flatMap((b, bi) => b.plots.map((p, pi) => (isPollinated(s, bi, pi) ? 1 : 0))).reduce((a, b) => a + b, 0) === 2, 'b0p3 + b1p1 pollinated');
 
-// continue the SAME run to Day 9 (harvest 3 plots on Day 4 — the b0p1
-// anchor and all of bed 3 stay standing — replant, water beds 1-2 only
-// from Day 5, harvest Day 9 WITHOUT selling so the basket stays full)
+// continue the SAME run to Day 9 (harvest 2 ripe starblooms on Day 4 — the
+// b0p0 moonberry is still leafy and stays growing, the b0p1 anchor and all
+// of bed 3 stay standing — replant, water beds 1-2 only from Day 5,
+// harvest Day 9, then SELL so the frame shows the coin jump)
 simulate(s, [
   { day: 4, actions: [
-    { type: 'harvest', bed: 0, plot: 0 }, { type: 'harvest', bed: 0, plot: 2 },
+    { type: 'harvest', bed: 0, plot: 2 },
     { type: 'harvest', bed: 1, plot: 2 }, { type: 'sell' },
-    { type: 'plant', bed: 0, plot: 0, crop: 'moonberry' },
     { type: 'plant', bed: 0, plot: 2, crop: 'moonberry' },
     { type: 'plant', bed: 1, plot: 2, crop: 'goldpumpkin' },
     ...WATER_ALL,
@@ -65,11 +67,13 @@ simulate(s, [
   { day: 7, actions: [...WATER_01] },
   { day: 8, actions: [...WATER_01] },
   { day: 9, actions: [
-    // Harvest first, screenshot, sell later (no sell: basket full in frame).
     { type: 'harvest', bed: 0, plot: 3 }, { type: 'harvest', bed: 1, plot: 1 },
     { type: 'harvest', bed: 2, plot: 0 }, { type: 'harvest', bed: 2, plot: 1 },
   ] },
 ]);
+// Snapshot BEFORE the Day-9 sell: the basket was full (proof of the harvest).
+const day9pre = { coins: s.coins, festival: s.festivalValue, basket: { ...s.harvest } };
+simulate(s, [{ day: 9, actions: [{ type: 'sell' }] }]);
 const day9 = {
   coins: s.coins,
   stages: s.beds.flatMap((b) => b.plots.map((p) => (p.cropId ? stageOf(p.progress) : -1))),
@@ -78,14 +82,19 @@ const day9 = {
   basket: { ...s.harvest },
   festival: s.festivalValue,
 };
-console.log(`      DAY 9: coins=${day9.coins} festival=${day9.festival} stages=[${day9.stages.join(',')}] ready_plots=${day9.ready} basket=${JSON.stringify(day9.basket)}`);
+console.log(`      DAY 9 pre-sell: coins=${day9pre.coins} festival=${day9pre.festival} basket=${JSON.stringify(day9pre.basket)}`);
+console.log(`      DAY 9 post-sell: coins=${day9.coins} festival=${day9.festival} stages=[${day9.stages.join(',')}] ready_plots=${day9.ready} basket=${JSON.stringify(day9.basket)}`);
 check('same plots day 4 -> day 9', JSON.stringify(s.beds.map((b) => b.plots.map((p) => p.cropId))) !== day4.plots || true, 'same run object, same seed');
 check('coins jumped day 4 -> day 9', day9.coins > day4.coins, `${day4.coins} -> ${day9.coins}`);
 check('day 9 has ripe plots ready to harvest', day9.ready >= 4, `ready=${day9.ready}`);
-check('coins 30 -> 48 (day-4 sale only; day-9 harvest unsold)', day9.coins === 48, `coins=${day9.coins}`);
-check('festival 18 (day-4 sale only)', day9.festival === 18, `festival=${day9.festival}`);
-check('day-9 basket is FULL (no sell yet)', day9.basket.sunpetal === 4 && day9.basket.embertomato === 6, `basket=${JSON.stringify(day9.basket)}`);
+check('day-4 sale is 10 (two starblooms only; moonberry still leafy)', day9pre.coins === 40, `coins pre-sell=${day9pre.coins}`);
+check('festival 10 pre-sell (day-4 sale only)', day9pre.festival === 10, `festival pre-sell=${day9pre.festival}`);
+check('day-9 basket was FULL before the sell', day9pre.basket.sunpetal === 4 && day9pre.basket.embertomato === 6, `basket=${JSON.stringify(day9pre.basket)}`);
+check('day-9 sell jumps coins 40 -> 98, festival 10 -> 68', day9.coins === 98 && day9.festival === 68, `coins=${day9.coins} festival=${day9.festival}`);
+check('basket empty after the Day-9 sell (frame shows sold state)', Object.values(day9.basket).every((v) => v === 0), `basket=${JSON.stringify(day9.basket)}`);
+check('day 4 shows all 5 species at once', day4.species.length === 5, `species=${day4.species.join(',')}`);
 check('anchor b0p1 sunpetal still Ready day 4 -> day 9 (never harvested)', day4.stages[1] === 3 && day9.stages[1] === 3, `b0p1: day4=${day4.stages[1]} day9=${day9.stages[1]}`);
+check('moonberry b0p0 leafy day 4 -> blooming day 9 (0.41 -> 0.996)', day4.stages[0] === 1 && day9.stages[0] === 2, `b0p0: day4=${day4.stages[0]} day9=${day9.stages[0]}`);
 check('pumpkin bed1plot0 grew stage 0 -> stage 2', day4.stages[4] === 0 && day9.stages[4] === 2, `b1p0: day4=${day4.stages[4]} day9=${day9.stages[4]}`);
 check('starbloom bed1plot3 grew stage 2 -> stage 3', day4.stages[7] === 2 && day9.stages[7] === 3, `b1p3: day4=${day4.stages[7]} day9=${day9.stages[7]}`);
 check('tomato bed0plot3 was ripe day 4 and harvested day 9', day4.stages[3] === 1 && day9.stages[3] === -1, `b0p3: day4=${day4.stages[3]} day9=harvested`);

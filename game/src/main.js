@@ -36,8 +36,11 @@ fit();
 // Day-9 screenshot in the story (here it simply stays: no withering).
 const WATER_ALL = [{ type: 'water', bed: 0 }, { type: 'water', bed: 1 }, { type: 'water', bed: 2 }];
 const WATER_01 = [{ type: 'water', bed: 0 }, { type: 'water', bed: 1 }]; // bed 3 left dry from Day 5
+// v2.2: b0p0 is a Moonberry (Summer, planted Day 1 out of season, 0.6x) so
+// ALL FIVE species show on Day 4: moonberry leafy (stage 1) beside the
+// sunpetal/starbloom/tomato/pumpkin. Bed 3 stays a 4x-sunpetal monoculture.
 const DAY1_PLANT = [
-  { type: 'plant', bed: 0, plot: 0, crop: 'sunpetal' },
+  { type: 'plant', bed: 0, plot: 0, crop: 'moonberry' },
   { type: 'plant', bed: 0, plot: 1, crop: 'sunpetal' },
   { type: 'plant', bed: 0, plot: 2, crop: 'starbloom' },
   { type: 'plant', bed: 0, plot: 3, crop: 'embertomato' },
@@ -63,11 +66,11 @@ const PLAN_DAY4 = [
 const PLAN_DAY9 = [
   ...PLAN_DAY4,
   { day: 4, actions: [
-    // Harvest 3 ripe plots only — b0p1 (the anchor) and all of bed 3 stay
-    // standing Ready. Sell, then replant with seeds the pouch still holds.
-    { type: 'harvest', bed: 0, plot: 0 }, { type: 'harvest', bed: 0, plot: 2 },
+    // Harvest 2 ripe starblooms only — b0p0 moonberry is still leafy (0.41)
+    // and stays growing; b0p1 (the anchor) and all of bed 3 stay standing
+    // Ready. Sell the two blooms, then replant with seeds the pouch holds.
+    { type: 'harvest', bed: 0, plot: 2 },
     { type: 'harvest', bed: 1, plot: 2 }, { type: 'sell' },
-    { type: 'plant', bed: 0, plot: 0, crop: 'moonberry' },
     { type: 'plant', bed: 0, plot: 2, crop: 'moonberry' },
     { type: 'plant', bed: 1, plot: 2, crop: 'goldpumpkin' },
     ...WATER_ALL,
@@ -77,11 +80,13 @@ const PLAN_DAY9 = [
   { day: 7, actions: [...WATER_01] },
   { day: 8, actions: [...WATER_01] },
   { day: 9, actions: [
-    // Harvest first, screenshot, sell later: NO sell here, so the basket
-    // (Sunpetal x4 + Ember Tomato x6) is full in the Day-9 frame. The
-    // anchor b0p1 and the bed-3 sunflowers stay standing Ready.
+    // Harvest 4 ripe plots, then SELL: the Day-9 frame shows the coin jump
+    // (40 -> 98, festival 10 -> 68) the user asked for, basket sold empty.
+    // The basket was full just before the sell (Sunpetal x4 + Tomato x6,
+    // 58 value) — asserted pre-sell by mission_driver.
     { type: 'harvest', bed: 0, plot: 3 }, { type: 'harvest', bed: 1, plot: 1 },
     { type: 'harvest', bed: 2, plot: 0 }, { type: 'harvest', bed: 2, plot: 1 },
+    { type: 'sell' },
   ] },
 ];
 
