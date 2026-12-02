@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TERRACE ALMANAC: 5 Seasonal Crops, 4 Growth Stages, 36-Day Soil-Rotation Harvest</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1f14; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #game { display: block; touch-action: none; cursor: pointer; }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Terrace Almanac: a gardening game. Plant seeds, water the beds, harvest crops, and win the Harvest Festival on day 36."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/1-cropCatalog.js"></script>
+<script type="module" src="./src/2-soilAndWeather.js"></script>
+<script type="module" src="./src/3-seasonCalendar.js"></script>
+<script type="module" src="./src/4-gardenGrid.js"></script>
+<script type="module" src="./src/5-spriteBaker.js"></script>
+<script type="module" src="./src/6-gardenRenderer.js"></script>
+<script type="module" src="./src/7-almanacOverlay.js"></script>
+<script type="module" src="./src/8-hudAndInventory.js"></script>
+<script type="module" src="./src/9-synthAudio.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

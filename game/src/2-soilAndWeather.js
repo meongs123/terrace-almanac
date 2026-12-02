@@ -95,13 +95,14 @@ export function soilOvernight(bed, weather, plantedIds) {
     next.sameStreak = 0;
     return next;
   }
-  // Rotation check: every planted species different from lastCropId restores;
-  // repeating the same species drains.
+  // Rotation check, judged per BED (not per plot): the bed as a whole either
+  // rotated to new species (+8), stayed monoculture (-8), or mixed (0).
+  // First planting has no history to compare: 0.
   let delta = 0;
-  for (const id of plantedIds) {
-    if (bed.lastCropId === null || id !== bed.lastCropId) delta += 6; // rotated in: +6
-    else delta -= 6; // same species again: -6
-  }
+  if (bed.lastCropId === null) delta = 0;
+  else if (plantedIds.every((id) => id === bed.lastCropId)) delta = -8; // monoculture drains
+  else if (plantedIds.every((id) => id !== bed.lastCropId)) delta = 8; // full rotation restores
+  else delta = 0; // mixed bed: holds steady
   next.fertility = clamp(bed.fertility + delta, 0, 100);
   next.lastCropId = plantedIds[plantedIds.length - 1];
   next.sameStreak = plantedIds.every((id) => id === bed.lastCropId) ? bed.sameStreak + 1 : 0;

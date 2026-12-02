@@ -199,6 +199,48 @@ export function loadGame() {
   }
 }
 
+// Deterministic auto-player: the same greedy gardener the mission driver
+// and the festival screenshot use. Harvest ripe, sell, water dry beds,
+// plant empty plots (Starbloom beside fruit, otherwise the best in-season
+// fruit, rotating away from yesterday's species), then end the day.
+export function autoPlayDay(state) {
+  for (let b = 0; b < BEDS; b++) {
+    for (let p = 0; p < PLOTS_PER_BED; p++) {
+      const plot = state.beds[b].plots[p];
+      if (plot.cropId && plot.progress >= 1) harvest(state, b, p);
+    }
+  }
+  sellHarvest(state);
+  for (let b = 0; b < BEDS; b++) if (state.beds[b].moisture < 65) water(state, b);
+  const season = seasonOfDay(state.day);
+  for (let b = 0; b < BEDS; b++) {
+    const bed = state.beds[b];
+    for (let p = 0; p < PLOTS_PER_BED; p++) {
+      if (bed.plots[p].cropId) continue;
+      const neighbour = (n) => n >= 0 && n < PLOTS_PER_BED ? bed.plots[n] : null;
+      const fruitNeighbour = [p - 1, p + 1].some((n) => {
+        const nb = neighbour(n);
+        return nb && nb.cropId && cropById(nb.cropId).fruit;
+      });
+      const starbloomNear = [p - 1, p + 1].some((n) => {
+        const nb = neighbour(n);
+        return nb && nb.cropId === 'starbloom' && stageOf(nb.progress) >= 2;
+      });
+      let choice;
+      if (fruitNeighbour && !starbloomNear) choice = 'starbloom';
+      else {
+        const inSeason = CROPS.filter((c) => c.season === season && c.fruit)
+          .sort((a, z) => (z.yield * z.price / z.daysToGrow) - (a.yield * a.price / a.daysToGrow));
+        choice = (inSeason.find((c) => c.id !== bed.lastCropId) || inSeason[0] || {}).id
+          || (bed.lastCropId === 'sunpetal' ? 'starbloom' : 'sunpetal');
+      }
+      if (state.seeds[choice] <= 0 && !buySeed(state, choice, 1).ok) continue;
+      plant(state, b, p, choice);
+    }
+  }
+  return endDay(state);
+}
+
 // Deterministic fast-forward: replay the same verbs the player would use,
 // so a screenshot state is real gameplay state, not a staged picture.
 // plan: array of {day, actions:[{type:'plant'|'water'|'harvest'|'sell'|'buy', ...}]}
@@ -221,6 +263,6 @@ G.TA = G.TA || {};
 G.TA.gardenGrid = {
   BEDS, PLOTS_PER_BED, START_COINS, SAVE_KEY,
   newPlot, newBedState, newGame, isPollinated, plant, buySeed, water,
-  harvest, sellHarvest, endDay, finishFestival, serialize, deserialize,
+  harvest, sellHarvest, endDay, finishFestival, autoPlayDay, serialize, deserialize,
   saveGame, loadGame, simulate,
 };

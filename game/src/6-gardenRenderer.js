@@ -38,12 +38,12 @@ export function layout() {
   }
   const seedCards = CROPS.map((c, i) => ({ cropId: c.id, x: 16 + i * 158, y: 566, w: 148, h: 144 }));
   const buttons = [
-    { id: 'water', label: 'WATER 💧', x: 816, y: 580, w: 108, h: 52 },
-    { id: 'nextday', label: 'NEXT DAY ▶', x: 816, y: 644, w: 108, h: 52 },
+    { id: 'water', label: 'WATER', x: 816, y: 580, w: 108, h: 52 },
+    { id: 'nextday', label: 'NEXT DAY', x: 816, y: 644, w: 108, h: 52 },
     { id: 'sell', label: 'SELL HARVEST', x: 936, y: 580, w: 148, h: 52 },
-    { id: 'almanac', label: 'ALMANAC 📖', x: 936, y: 644, w: 148, h: 52 },
+    { id: 'almanac', label: 'ALMANAC', x: 936, y: 644, w: 148, h: 52 },
     { id: 'sound', label: 'SOUND: ON', x: 1096, y: 580, w: 168, h: 52 },
-    { id: 'save', label: 'SAVED ✓ DAY', x: 1096, y: 644, w: 168, h: 52 },
+    { id: 'save', label: 'SAVED DAY', x: 1096, y: 644, w: 168, h: 52 },
   ];
   return { plots, seedCards, buttons };
 }
@@ -174,8 +174,8 @@ function drawBed(g, state, sprites, bedIdx, t, ui) {
   text(g, `${moist}%`, BED_X - 98, tagY + 14, 'bold 12px Georgia, serif', moist < 30 ? '#ffb36b' : '#bfe3ff');
   drawLeafMini(g, BED_X - 62, tagY + 10);
   text(g, `${fert}%`, BED_X - 52, tagY + 14, 'bold 12px Georgia, serif', fert < 25 ? '#ffb36b' : '#bfe3a8');
-  if (bed.sameStreak >= 2) text(g, '⚠ SAME CROP!', BED_X + BED_W + 10, tagY + 14, 'bold 11px Georgia, serif', '#ff9d5c');
-  else if (bed.lastCropId) text(g, 'ROTATED ✓', BED_X + BED_W + 10, tagY + 14, 'bold 11px Georgia, serif', '#bfe3a8');
+  if (bed.sameStreak >= 2) text(g, 'SAME CROP!', BED_X + BED_W + 10, tagY + 14, 'bold 11px Georgia, serif', '#ff9d5c');
+  else if (bed.lastCropId) text(g, 'ROTATED', BED_X + BED_W + 10, tagY + 14, 'bold 11px Georgia, serif', '#bfe3a8');
 }
 
 function drawDropletMini(g, x, y) {
@@ -258,7 +258,7 @@ function drawBottomStrip(g, state, sprites, ui) {
     g.fillStyle = b.id === 'nextday' ? '#5da244' : b.id === 'sell' ? '#f0a868' : b.id === 'water' ? '#5aa8d8' : '#fff6dd';
     rr(g, b.x, b.y, b.w, b.h, 10); g.fill();
     g.lineWidth = hover ? 3 : 1.5; g.strokeStyle = hover ? '#3a2a18' : '#c9a06b'; g.stroke();
-    const label = b.id === 'sound' ? `SOUND: ${ui.soundOn ? 'ON' : 'OFF'}` : b.id === 'save' ? `SAVED ✓ DAY ${state.day}` : b.label;
+    const label = b.id === 'sound' ? `SOUND: ${ui.soundOn ? 'ON' : 'OFF'}` : b.id === 'save' ? `SAVED DAY ${state.day}` : b.label;
     text(g, label, b.x + b.w / 2, b.y + 32, 'bold 14px Georgia, serif', b.id === 'almanac' || b.id === 'sound' || b.id === 'save' ? '#3a2a18' : '#fff6dd', 'center');
   }
 }
