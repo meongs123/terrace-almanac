@@ -268,7 +268,7 @@ export function render(g, state, sprites, ui, t) {
   // v2.2 golden hour: hazy layered ridge on the horizon, behind the hills
   g.fillStyle = '#a89cc2';
   g.beginPath(); g.moveTo(0, 210); g.quadraticCurveTo(180, 130, 380, 190); g.quadraticCurveTo(560, 240, 760, 170); g.quadraticCurveTo(1000, 110, 1280, 180); g.lineTo(1280, 300); g.lineTo(0, 300); g.closePath(); g.fill();
-  drawSun(g, t, cal.season);
+  if (cal.weatherToday !== 'Rain') drawSun(g, t, cal.season); // no sun in a rainy sky
   const rng = mulberry32(state.seed * 31 + 5);
   for (let i = 0; i < 3; i++) {
     const cx = ((rng() * 900 + i * 380 + t * 6) % 1250) - 40;
@@ -303,6 +303,8 @@ export function render(g, state, sprites, ui, t) {
   g.save(); g.globalAlpha = 0.05; g.fillStyle = '#ffdf6b';
   for (const x0 of [880, 1040, 1200]) { g.beginPath(); g.moveTo(x0, 64); g.lineTo(x0 + 45, 64); g.lineTo(x0 - 190, 556); g.lineTo(x0 - 235, 556); g.closePath(); g.fill(); }
   g.restore();
+  // Rain day: thin slanted streaks across the garden (sky colour untouched)
+  if (cal.weatherToday === 'Rain') { g.strokeStyle = 'rgba(140,190,230,0.6)'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 30; i++) { const rx = (i * 53 + 24) % 1280, ry = 84 + ((i * 97) % 420); g.moveTo(rx, ry); g.lineTo(rx - 9, ry + 24); } g.stroke(); }
   // gardener (watering pose while the animation runs)
   const watering = ui.waterAnim > 0;
   g.drawImage(watering ? sprites.gardenerWatering : sprites.gardenerIdle, GARDENER_X, GARDENER_Y, GARDENER_S, GARDENER_S);
