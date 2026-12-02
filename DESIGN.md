@@ -21,9 +21,11 @@ below is a check the build was held to, not an aspiration.
    value into a grade (S/A/B/C). No festival, no game.
 4. **Growth you can see happening between screenshots.** Shot 01 (Spring
    Day 4) and shot 03 (Spring Day 9) are the *same run, same plots*:
-   seedlings become ripe plants, coins move 30 → 48, and the basket fills
-   (Sunpetal ×4 + Ember Tomato ×6, 58 value unsold at the shot). If the two shots
-   could be from different games, the bar is missed.
+   seedlings become ripe plants, coins move 30 → 98 (festival 10 → 68),
+   and the Day-9 harvest (Sunpetal ×4 + Ember Tomato ×6, 58 value) is sold
+   in the frame — the basket was full just before the sell, asserted
+   pre-sell by mission_driver. If the two shots could be from different
+   games, the bar is missed.
 5. **Readable at judge size.** The cover must still read as a gardening
    game at 768×480 and at 300px wide: beds as hero (~70% of the middle),
    gardener + copper can + water visible, HUD as thin strips that never

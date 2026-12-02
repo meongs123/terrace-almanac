@@ -80,10 +80,10 @@ node tools/capture_shots.mjs           # Playwright capture of the 4 shots
 
 ## Screenshots (real gameplay, seed 7, one sequential run)
 
-- `01-cover-garden.png` — Spring Day 4: all four growth stages at once, gardener watering, two ×2 POLLINATED tomatoes, bed 3's monoculture border already orange.
-- `02-seed-almanac.png` — the almanac open over Day 4: crop table + rotation guide.
-- `03-harvest-growth.png` — Spring Day 9, the same plots: pumpkin 0→2, starbloom 2→3, sunpetal anchor still Ready, coins 30 → 48, festival 18/400, basket holds Sunpetal ×4 + Ember Tomato ×6 (58 value, sold after the shot).
-- `04-victory-summary.png` — Day 36 Harvest Festival: grade S, 816/400, season recaps.
+- `01-cover-garden.png` — Spring Day 4: all four growth stages at once, all five species at once (Moonberry leafy in bed 1's first plot), gardener watering, two ×2 POLLINATED tomatoes, bed 3's monoculture border already orange.
+- `02-seed-almanac.png` — the almanac open over Day 4: crop table + rotation guide, in the carved-wood frame.
+- `03-harvest-growth.png` — Spring Day 9, the same plots: pumpkin 0→2, starbloom 2→3, moonberry leafy→blooming (0.41→0.996), sunpetal anchor still Ready, coins 30 → 98, festival 68/400 — the Day-9 harvest (Sunpetal ×4 + Ember Tomato ×6, 58 value) is sold in the frame, basket empty after the sale.
+- `04-victory-summary.png` — Day 36 Harvest Festival: grade S, 816/400, season recaps, in the carved-wood frame with laurel.
 
 ## Run it
 
