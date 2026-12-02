@@ -31,6 +31,7 @@ Repo: https://github.com/meongs123/terrace-almanac (public, MIT, created 2 Des 2
 | `ec435d6` | fix(C5): replant 2 harvested Day-9 plots (b0p3 tomato, b2p0 sunpetal, seeds in hand) — shot 03 empty plots 4->2, coins/festival stay 98/68; mission 28->30 checks green |
 | `e0511df` | fix(C3): Rain day reads as rain — 30 thin slanted streaks + sun hidden on Rain days; sky colour untouched; renderer 342->344/350 |
 | `2b9b213` | fix(C1): bigger stage-0 sprout (stem top 96->58, 3 up-pointing leaves; measured ~30px in frame, was ~10px) + moonberry leaf teal-blue #2e6b8a (B diff 84 vs tomato at 768px); shot 01 261,571 B, 573 B under cap; baker stays 348/350 |
+| `78c4dd1` | docs(C4): restore 7 systemic v2.1 defects in REVIEW (12-18) + fix all N6 wrong claims + README/DESIGN aligned + PROGRESS backfills 4 missing commits (258f7fc, 782b3f9, 3ed8561, 2c01358) and 5 fixer commits |
 
 ## Modules (all < 350 lines)
 
