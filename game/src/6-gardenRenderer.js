@@ -18,7 +18,7 @@ const TOP = 64, GARDEN_BOTTOM = 556;
 const BED_X = 200, BED_W = 810, BED_H = 96, BED_GAP = 14;
 const BED_TOP = [206, 316, 426]; // three terraces, y of each bed's top edge
 const PLOT_W = BED_W / 4;
-const GARDENER_X = 1050, GARDENER_Y = 320, GARDENER_S = 220;
+const GARDENER_X = 1052, GARDENER_Y = 322, GARDENER_S = 210;
 
 const SEASON_PALETTE = {
   Spring: { skyTop: '#a8dcf5', skyBot: '#fff3cf', grass: '#79b657', hill: '#8fce6e', tint: '#ffd9e8' },
@@ -100,7 +100,7 @@ function drawBed(g, state, sprites, bedIdx, t, ui) {
   g.fillStyle = '#6b4a2a';
   for (const [px, py] of [[BED_X - 2, y - 2], [BED_X + BED_W - 12, y - 2], [BED_X - 2, y + BED_H], [BED_X + BED_W - 12, y + BED_H]]) { rr(g, px, py, 14, 10, 3); g.fill(); g.lineWidth = 1.5; g.strokeStyle = OUTLINE; g.stroke(); }
   g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 2;
-  for (const fy of [y + 24, y + 48, y + 72]) { g.beginPath(); g.moveTo(BED_X + 14, fy); g.quadraticCurveTo(BED_X + BED_W / 2, fy + 4, BED_X + BED_W - 14, fy); g.stroke(); }
+  for (const fy of [y + 28, y + 68]) { g.beginPath(); g.moveTo(BED_X + 14, fy); g.quadraticCurveTo(BED_X + BED_W / 2, fy + 4, BED_X + BED_W - 14, fy); g.stroke(); }
   g.fillStyle = 'rgba(0,0,0,0.20)'; rr(g, BED_X + 4, y + 2, BED_W - 8, 10, 5); g.fill(); // ambient occlusion
   // dry soil cracks when thirsty
   if (moist < 30) {
@@ -266,7 +266,7 @@ export function render(g, state, sprites, ui, t) {
   sky.addColorStop(0, pal.skyTop); sky.addColorStop(1, pal.skyBot);
   g.fillStyle = sky; g.fillRect(0, TOP, W, GARDEN_BOTTOM - TOP);
   // v2.2 golden hour: hazy layered ridge on the horizon, behind the hills
-  g.fillStyle = 'rgba(138,122,168,0.55)';
+  g.fillStyle = '#a89cc2';
   g.beginPath(); g.moveTo(0, 210); g.quadraticCurveTo(180, 130, 380, 190); g.quadraticCurveTo(560, 240, 760, 170); g.quadraticCurveTo(1000, 110, 1280, 180); g.lineTo(1280, 300); g.lineTo(0, 300); g.closePath(); g.fill();
   drawSun(g, t, cal.season);
   const rng = mulberry32(state.seed * 31 + 5);
@@ -287,7 +287,7 @@ export function render(g, state, sprites, ui, t) {
   g.drawImage(sprites.basket, 1016, 246, 64, 64);
   // cobblestone path: winding stones down the left margin + by the farmhouse
   const crng = mulberry32(state.seed * 13 + 3);
-  for (let i = 0; i < 14; i++) { const px = 150 + Math.sin(i * 0.9) * 22 + (crng() - 0.5) * 14, py = 200 + i * 26; g.fillStyle = i % 2 ? '#b8b0a0' : '#9a938a'; g.beginPath(); g.ellipse(px, py, 13, 9, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(60,50,40,0.6)'; g.stroke(); }
+  for (let i = 0; i < 12; i++) { const px = 150 + Math.sin(i * 0.9) * 22 + (crng() - 0.5) * 14, py = 200 + i * 28; g.fillStyle = i % 2 ? '#b8b0a0' : '#9a938a'; g.beginPath(); g.ellipse(px, py, 11, 8, 0, 0, Math.PI * 2); g.fill(); }
   for (const [sx, sy] of [[1104, 252], [1138, 262], [1172, 250]]) { g.fillStyle = '#b8b0a0'; g.beginPath(); g.ellipse(sx, sy, 12, 8, 0, 0, Math.PI * 2); g.fill(); }
   // wooden fence along the back of the terrace, above the top bed
   for (let i = 0; i < 3; i++) g.drawImage(sprites.fence, 200 + i * 270, 140, 270, 90);
@@ -300,8 +300,8 @@ export function render(g, state, sprites, ui, t) {
   // beds
   for (let b = 0; b < 3; b++) drawBed(g, state, sprites, b, t, ui);
   // golden-hour sunbeams wash over the terrace from the top right
-  g.save(); g.globalAlpha = 0.07; g.fillStyle = '#ffdf6b';
-  for (const x0 of [880, 1040, 1200]) { g.beginPath(); g.moveTo(x0, 64); g.lineTo(x0 + 70, 64); g.lineTo(x0 - 190, 556); g.lineTo(x0 - 260, 556); g.closePath(); g.fill(); }
+  g.save(); g.globalAlpha = 0.05; g.fillStyle = '#ffdf6b';
+  for (const x0 of [880, 1040, 1200]) { g.beginPath(); g.moveTo(x0, 64); g.lineTo(x0 + 45, 64); g.lineTo(x0 - 190, 556); g.lineTo(x0 - 235, 556); g.closePath(); g.fill(); }
   g.restore();
   // gardener (watering pose while the animation runs)
   const watering = ui.waterAnim > 0;
@@ -324,7 +324,7 @@ export function render(g, state, sprites, ui, t) {
   g.drawImage(sprites.butterfly, 860 + Math.sin(t * 1.3) * 30, 198 + Math.cos(t * 1.9) * 14, 36, 36);
   g.drawImage(sprites.bee, 150 + Math.sin(t * 3) * 10, 118 + Math.cos(t * 2.4) * 8, 30, 30); // bee by the windmill
   const prng = mulberry32(state.seed * 7 + 11); // drifting pollen motes
-  for (let i = 0; i < 10; i++) { g.fillStyle = 'rgba(255,240,180,0.85)'; g.beginPath(); g.arc((prng() * 1200 + 40 + Math.sin(t * 0.8 + i) * 8) % 1280, 90 + prng() * 380 + Math.cos(t * 0.6 + i * 2) * 6, 2.2, 0, Math.PI * 2); g.fill(); }
+  for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(255,240,180,0.85)'; g.beginPath(); g.arc((prng() * 1200 + 40 + Math.sin(t * 0.8 + i) * 8) % 1280, 90 + prng() * 380 + Math.cos(t * 0.6 + i * 2) * 6, 2.2, 0, Math.PI * 2); g.fill(); }
   // top + bottom strips
   drawTopStrip(g, state, ui, t);
   drawBottomStrip(g, state, sprites, ui);

@@ -269,7 +269,7 @@ function bakeWindmill() {
     g.save(); g.translate(64, 46); g.rotate(i * Math.PI / 2 + 0.5); g.fillStyle = '#e8d9b0';
     ol(g, () => { g.beginPath(); g.roundRect(-5, -42, 11, 34, 2); g.fill(); });
     g.strokeStyle = WOOD_D; g.lineWidth = 1.5;
-    for (const sy of [-36, -26, -16]) { g.beginPath(); g.moveTo(-5, sy); g.lineTo(6, sy); g.stroke(); }
+    for (const sy of [-34, -20]) { g.beginPath(); g.moveTo(-5, sy); g.lineTo(6, sy); g.stroke(); }
     g.restore();
   }
   disc(g, 64, 46, 5, COPPER_D); g.lineWidth = 2; g.strokeStyle = OUTLINE; g.beginPath(); g.arc(64, 46, 5, 0, Math.PI * 2); g.stroke(); // hub cap
@@ -327,7 +327,7 @@ function bakeHayBale() {
   disc(g, 64, 64, 44, '#d9a441');
   g.lineWidth = 2; g.strokeStyle = OUTLINE; g.beginPath(); g.arc(64, 64, 44, 0, Math.PI * 2); g.stroke();
   g.strokeStyle = '#a8763e'; g.lineWidth = 2;
-  for (const r of [34, 24, 14]) { g.beginPath(); g.arc(64, 64, r, 0, Math.PI * 2); g.stroke(); }
+  for (const r of [34, 20]) { g.beginPath(); g.arc(64, 64, r, 0, Math.PI * 2); g.stroke(); }
   return c;
 }
 
