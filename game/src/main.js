@@ -25,24 +25,34 @@ window.addEventListener('resize', fit);
 fit();
 
 // ---- Shot plans: real verbs, same seed, same plots ----
+// Red Team fix (2 Des): bed 3 (index 2) is a deliberate monoculture —
+// 4x Sunpetal from Day 1, never replanted with anything else, never
+// watered after Day 4 — so its fertility drains 60 -> 0 and its orange
+// sameStreak border (sameStreak 2 on Day 4, 7 on Day 9) is visible in
+// both shots. Bed 2 (index 1) carries the stage-0 anchor (pumpkin) and
+// the stage-2 anchor (Day-2 Starbloom -> Ready by Day 9). Bed 1 (index 0)
+// holds the growth anchor: the Day-1 Sunpetal at b0p1 is NEVER harvested
+// on Day 4 — it stands Ready in both shots, picked only after the
+// Day-9 screenshot in the story (here it simply stays: no withering).
 const WATER_ALL = [{ type: 'water', bed: 0 }, { type: 'water', bed: 1 }, { type: 'water', bed: 2 }];
+const WATER_01 = [{ type: 'water', bed: 0 }, { type: 'water', bed: 1 }]; // bed 3 left dry from Day 5
 const DAY1_PLANT = [
   { type: 'plant', bed: 0, plot: 0, crop: 'sunpetal' },
   { type: 'plant', bed: 0, plot: 1, crop: 'sunpetal' },
   { type: 'plant', bed: 0, plot: 2, crop: 'starbloom' },
   { type: 'plant', bed: 0, plot: 3, crop: 'embertomato' },
-  { type: 'plant', bed: 1, plot: 0, crop: 'moonberry' },
+  { type: 'plant', bed: 1, plot: 0, crop: 'goldpumpkin' },
   { type: 'plant', bed: 1, plot: 1, crop: 'embertomato' },
-  { type: 'plant', bed: 1, plot: 2, crop: 'sunpetal' },
-  { type: 'plant', bed: 2, plot: 0, crop: 'goldpumpkin' },
-  { type: 'plant', bed: 2, plot: 1, crop: 'moonberry' },
+  { type: 'plant', bed: 1, plot: 2, crop: 'starbloom' },
+  { type: 'plant', bed: 2, plot: 0, crop: 'sunpetal' },
+  { type: 'plant', bed: 2, plot: 1, crop: 'sunpetal' },
   { type: 'plant', bed: 2, plot: 2, crop: 'sunpetal' },
+  { type: 'plant', bed: 2, plot: 3, crop: 'sunpetal' },
 ];
-// Day-2 staggered planting: these are mid-growth (stage 2) on Day 4, so all
-// four stages show at once in the cover shot.
+// Day-2 staggered planting: mid-growth (stage 2) on Day 4, so all four
+// stages show at once in the cover shot.
 const DAY2_PLANT = [
   { type: 'plant', bed: 1, plot: 3, crop: 'starbloom' },
-  { type: 'plant', bed: 2, plot: 3, crop: 'embertomato' },
 ];
 const PLAN_DAY4 = [
   { day: 1, actions: [...DAY1_PLANT, ...WATER_ALL] },
@@ -53,28 +63,25 @@ const PLAN_DAY4 = [
 const PLAN_DAY9 = [
   ...PLAN_DAY4,
   { day: 4, actions: [
-    { type: 'harvest', bed: 0, plot: 0 }, { type: 'harvest', bed: 0, plot: 1 },
-    { type: 'harvest', bed: 0, plot: 2 }, { type: 'harvest', bed: 1, plot: 2 },
-    { type: 'harvest', bed: 2, plot: 2 }, { type: 'sell' },
-    // Replant only with seeds the pouch still holds (moonberry/tomato are
-    // spent by Day 4; sunpetal + starbloom are not).
+    // Harvest 3 ripe plots only — b0p1 (the anchor) and all of bed 3 stay
+    // standing Ready. Sell, then replant with seeds the pouch still holds.
+    { type: 'harvest', bed: 0, plot: 0 }, { type: 'harvest', bed: 0, plot: 2 },
+    { type: 'harvest', bed: 1, plot: 2 }, { type: 'sell' },
     { type: 'plant', bed: 0, plot: 0, crop: 'moonberry' },
-    { type: 'plant', bed: 0, plot: 1, crop: 'sunpetal' },
-    { type: 'plant', bed: 0, plot: 2, crop: 'sunpetal' },
+    { type: 'plant', bed: 0, plot: 2, crop: 'moonberry' },
     { type: 'plant', bed: 1, plot: 2, crop: 'goldpumpkin' },
-    { type: 'plant', bed: 2, plot: 2, crop: 'starbloom' },
     ...WATER_ALL,
   ] },
-  { day: 5, actions: [...WATER_ALL] },
-  { day: 6, actions: [...WATER_ALL] },
-  { day: 7, actions: [...WATER_ALL] },
-  { day: 8, actions: [...WATER_ALL] },
+  { day: 5, actions: [...WATER_01] },
+  { day: 6, actions: [...WATER_01] },
+  { day: 7, actions: [...WATER_01] },
+  { day: 8, actions: [...WATER_01] },
   { day: 9, actions: [
-    // Three ripe tomatoes off (21 each): the Day-4 pollinated one already
-    // paid its x2 in the Day-4 frame; b2p1 stays pollinated in this frame.
+    // Harvest first, screenshot, sell later: NO sell here, so the basket
+    // (Sunpetal x4 + Ember Tomato x6) is full in the Day-9 frame. The
+    // anchor b0p1 and the bed-3 sunflowers stay standing Ready.
     { type: 'harvest', bed: 0, plot: 3 }, { type: 'harvest', bed: 1, plot: 1 },
-    { type: 'harvest', bed: 2, plot: 3 },
-    { type: 'sell' },
+    { type: 'harvest', bed: 2, plot: 0 }, { type: 'harvest', bed: 2, plot: 1 },
   ] },
 ];
 
