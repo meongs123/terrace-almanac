@@ -14,6 +14,16 @@ function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 
 const PANEL = { x: 220, y: 78, w: 840, h: 500 };
 
+// Short notes for the table: the NOTES column is 220px wide, so each note
+// stays under ~30 characters and never runs past the panel edge.
+const SHORT_NOTE = {
+  sunpetal: 'Fast spring gold',
+  starbloom: 'Pollinator: x2 neighbours',
+  embertomato: 'Summer fruit, ripens red',
+  moonberry: 'Dearest summer berry',
+  goldpumpkin: 'Autumn prize, slow + dear',
+};
+
 export function drawAlmanac(g, state, sprites) {
   const cal = calendarView(state.seed, state.day);
   g.fillStyle = 'rgba(30,20,10,0.55)';
@@ -46,7 +56,7 @@ export function drawAlmanac(g, state, sprites) {
     text(g, `${crop.price}c`, PANEL.x + 460, y + 6, '14px Georgia, serif', '#3a2a18');
     const eff = crop.soilEffect;
     text(g, eff > 0 ? `+${eff}` : `${eff}`, PANEL.x + 540, y + 6, '14px Georgia, serif', eff > 0 ? '#3d6b3e' : '#a33a1f');
-    text(g, crop.id === 'starbloom' ? 'Pollinator: ×2 neighbours' : crop.blurb, PANEL.x + 620, y + 6, '12px Georgia, serif', '#5a4a33');
+    text(g, crop.id === 'starbloom' ? 'Pollinator: x2 neighbours' : SHORT_NOTE[crop.id], PANEL.x + 620, y + 6, '12px Georgia, serif', '#5a4a33');
     y += 46;
   }
   // rotation guide

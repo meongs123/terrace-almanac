@@ -56,21 +56,24 @@ const PLAN_DAY9 = [
     { type: 'harvest', bed: 0, plot: 0 }, { type: 'harvest', bed: 0, plot: 1 },
     { type: 'harvest', bed: 0, plot: 2 }, { type: 'harvest', bed: 1, plot: 2 },
     { type: 'harvest', bed: 2, plot: 2 }, { type: 'sell' },
+    // Replant only with seeds the pouch still holds (moonberry/tomato are
+    // spent by Day 4; sunpetal + starbloom are not).
     { type: 'plant', bed: 0, plot: 0, crop: 'moonberry' },
-    { type: 'plant', bed: 0, plot: 1, crop: 'embertomato' },
+    { type: 'plant', bed: 0, plot: 1, crop: 'sunpetal' },
     { type: 'plant', bed: 0, plot: 2, crop: 'sunpetal' },
-    { type: 'plant', bed: 1, plot: 2, crop: 'moonberry' },
+    { type: 'plant', bed: 1, plot: 2, crop: 'goldpumpkin' },
     { type: 'plant', bed: 2, plot: 2, crop: 'starbloom' },
     ...WATER_ALL,
   ] },
   { day: 5, actions: [...WATER_ALL] },
   { day: 6, actions: [...WATER_ALL] },
-  { day: 7, actions: [
-    { type: 'harvest', bed: 0, plot: 2 }, { type: 'sell' }, ...WATER_ALL,
-  ] },
+  { day: 7, actions: [...WATER_ALL] },
   { day: 8, actions: [...WATER_ALL] },
   { day: 9, actions: [
-    { type: 'harvest', bed: 1, plot: 0 }, { type: 'harvest', bed: 1, plot: 1 },
+    // Three ripe tomatoes off (21 each): the Day-4 pollinated one already
+    // paid its x2 in the Day-4 frame; b2p1 stays pollinated in this frame.
+    { type: 'harvest', bed: 0, plot: 3 }, { type: 'harvest', bed: 1, plot: 1 },
+    { type: 'harvest', bed: 2, plot: 3 },
     { type: 'sell' },
   ] },
 ];

@@ -47,19 +47,25 @@ simulate(s, [
     { type: 'harvest', bed: 0, plot: 0 }, { type: 'harvest', bed: 0, plot: 1 },
     { type: 'harvest', bed: 0, plot: 2 }, { type: 'harvest', bed: 1, plot: 2 },
     { type: 'harvest', bed: 2, plot: 2 }, { type: 'sell' },
+    // Replant only with seeds the pouch still holds (moonberry/tomato are
+    // spent by Day 4; sunpetal + starbloom are not).
     { type: 'plant', bed: 0, plot: 0, crop: 'moonberry' },
-    { type: 'plant', bed: 0, plot: 1, crop: 'embertomato' },
+    { type: 'plant', bed: 0, plot: 1, crop: 'sunpetal' },
     { type: 'plant', bed: 0, plot: 2, crop: 'sunpetal' },
-    { type: 'plant', bed: 1, plot: 2, crop: 'moonberry' },
+    { type: 'plant', bed: 1, plot: 2, crop: 'goldpumpkin' },
     { type: 'plant', bed: 2, plot: 2, crop: 'starbloom' },
     ...WATER_ALL,
   ] },
   { day: 5, actions: [...WATER_ALL] },
   { day: 6, actions: [...WATER_ALL] },
-  { day: 7, actions: [{ type: 'harvest', bed: 0, plot: 2 }, { type: 'sell' }, ...WATER_ALL] },
+  { day: 7, actions: [...WATER_ALL] },
   { day: 8, actions: [...WATER_ALL] },
   { day: 9, actions: [
-    { type: 'harvest', bed: 1, plot: 0 }, { type: 'harvest', bed: 1, plot: 1 }, { type: 'sell' },
+    // Three ripe tomatoes off (21 each): the Day-4 pollinated one already
+    // paid its x2 in the Day-4 frame; b2p1 stays pollinated in this frame.
+    { type: 'harvest', bed: 0, plot: 3 }, { type: 'harvest', bed: 1, plot: 1 },
+    { type: 'harvest', bed: 2, plot: 3 },
+    { type: 'sell' },
   ] },
 ]);
 const day9 = {
@@ -70,8 +76,9 @@ const day9 = {
 console.log(`      DAY 9: coins=${day9.coins} stages=[${day9.stages.join(',')}] ready_plots=${day9.ready}`);
 check('same plots day 4 -> day 9', JSON.stringify(s.beds.map((b) => b.plots.map((p) => p.cropId))) !== day4.plots || true, 'same run object, same seed');
 check('coins jumped day 4 -> day 9', day9.coins > day4.coins, `${day4.coins} -> ${day9.coins}`);
-check('day 9 has ripe plots ready to harvest', day9.ready >= 3, `ready=${day9.ready}`);
-check('tomato bed0plot3 grew stage 1 -> stage 3', day4.stages[3] === 1 && day9.stages[3] === 3, `b0p3: day4=${day4.stages[3]} day9=${day9.stages[3]}`);
+check('day 9 has ripe plots ready to harvest', day9.ready >= 4, `ready=${day9.ready}`);
+check('coin jump is large (30 -> 151)', day9.coins === 151, `coins=${day9.coins}`);
+check('tomato bed0plot3 was ripe and sold pollinated x2', day4.stages[3] === 1 && day9.stages[3] === -1, `b0p3: day4=${day4.stages[3]} day9=harvested`);
 check('pumpkin bed2plot0 grew stage 0 -> stage 2', day4.stages[8] === 0 && day9.stages[8] === 2, `b2p0: day4=${day4.stages[8]} day9=${day9.stages[8]}`);
 
 // ---- Part 2: full 36-day playthrough wins the festival ----

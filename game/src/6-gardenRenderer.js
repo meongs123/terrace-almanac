@@ -13,9 +13,10 @@ import { calendarView, festivalProgress, FESTIVAL_GOAL } from './3-seasonCalenda
 import { mulberry32 } from './2-soilAndWeather.js';
 
 export const W = 1280, H = 720;
+const OUTLINE = '#2a1f14'; // dark warm outline, matches the sprite baker
 const TOP = 64, GARDEN_BOTTOM = 556;
-const BED_X = 200, BED_W = 810, BED_H = 86, BED_GAP = 22;
-const BED_TOP = [196, 304, 412]; // three terraces, y of each bed's top edge
+const BED_X = 200, BED_W = 810, BED_H = 96, BED_GAP = 14;
+const BED_TOP = [206, 316, 426]; // three terraces, y of each bed's top edge
 const PLOT_W = BED_W / 4;
 const GARDENER_X = 1064, GARDENER_Y = 330, GARDENER_S = 170;
 
@@ -36,14 +37,14 @@ export function layout() {
       plots.push({ bed: b, plot: p, x: BED_X + p * PLOT_W, y: BED_TOP[b], w: PLOT_W, h: BED_H + 14 });
     }
   }
-  const seedCards = CROPS.map((c, i) => ({ cropId: c.id, x: 16 + i * 158, y: 566, w: 148, h: 144 }));
+  const seedCards = CROPS.map((c, i) => ({ cropId: c.id, x: 16 + i * 148, y: 580, w: 140, h: 132 }));
   const buttons = [
-    { id: 'water', label: 'WATER', x: 816, y: 580, w: 108, h: 52 },
-    { id: 'nextday', label: 'NEXT DAY', x: 816, y: 644, w: 108, h: 52 },
-    { id: 'sell', label: 'SELL HARVEST', x: 936, y: 580, w: 148, h: 52 },
-    { id: 'almanac', label: 'ALMANAC', x: 936, y: 644, w: 148, h: 52 },
-    { id: 'sound', label: 'SOUND: ON', x: 1096, y: 580, w: 168, h: 52 },
-    { id: 'save', label: 'SAVED DAY', x: 1096, y: 644, w: 168, h: 52 },
+    { id: 'water', label: 'WATER', x: 912, y: 580, w: 110, h: 52 },
+    { id: 'nextday', label: 'NEXT DAY', x: 1030, y: 580, w: 110, h: 52 },
+    { id: 'sell', label: 'SELL HARVEST', x: 1148, y: 580, w: 110, h: 52 },
+    { id: 'almanac', label: 'ALMANAC', x: 912, y: 644, w: 110, h: 52 },
+    { id: 'sound', label: 'SOUND: ON', x: 1030, y: 644, w: 110, h: 52 },
+    { id: 'save', label: 'SAVED DAY', x: 1148, y: 644, w: 110, h: 52 },
   ];
   return { plots, seedCards, buttons };
 }
@@ -65,8 +66,10 @@ function drawSun(g, t, season) {
 
 function drawCloud(g, x, y, s) {
   g.fillStyle = 'rgba(255,255,255,0.92)';
+  g.strokeStyle = 'rgba(120,140,160,0.55)';
+  g.lineWidth = 1.5;
   for (const [dx, dy, r] of [[0, 0, 20], [22, -6, 24], [46, 0, 19], [22, 8, 22]]) {
-    g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); g.fill(); g.stroke();
   }
 }
 
@@ -141,7 +144,7 @@ function drawBed(g, state, sprites, bedIdx, t, ui) {
     const sprite = sprites.plants[crop.id][stage];
     const bounce = stage === 3 ? Math.sin(t * 3 + p) * 2 : 0;
     const sway = Math.sin(t * 1.4 + p * 1.7 + bedIdx) * 2;
-    const size = stage === 0 ? 54 : stage === 1 ? 74 : stage === 2 ? 88 : 96;
+    const size = stage === 0 ? 56 : stage === 1 ? 78 : stage === 2 ? 92 : 102;
     g.drawImage(sprite, px - size / 2 + sway, py - size + bounce, size, size);
     // stage tag: small leaf-bud marker for growing, READY tag for harvest
     if (stage === 3) {
@@ -165,17 +168,19 @@ function drawBed(g, state, sprites, bedIdx, t, ui) {
       text(g, '×2 POLLINATED', px, py - size - 29, 'bold 11px Georgia, serif', '#ffe9a8', 'center');
     }
   }
-  // soil status tag at the bed's left end (colour + icon, numbers in panel)
+  // soil status tag at the bed's left end (colour + icon, numbers in panel).
+  // Border colour tells the rotation story at a glance: green = rotated,
+  // orange = same crop again and again (soil draining).
   const tagY = y - 26;
   g.fillStyle = 'rgba(42,31,20,0.85)';
   rr(g, BED_X - 176, tagY, 168, 20, 10); g.fill();
+  if (bed.sameStreak >= 2) { g.lineWidth = 2; g.strokeStyle = '#ff9d5c'; g.stroke(); }
+  else if (bed.lastCropId) { g.lineWidth = 2; g.strokeStyle = '#7cb85e'; g.stroke(); }
   text(g, `BED ${bedIdx + 1}`, BED_X - 168, tagY + 14, 'bold 12px Georgia, serif', '#ffe9a8');
   drawDropletMini(g, BED_X - 108, tagY + 10);
   text(g, `${moist}%`, BED_X - 98, tagY + 14, 'bold 12px Georgia, serif', moist < 30 ? '#ffb36b' : '#bfe3ff');
   drawLeafMini(g, BED_X - 62, tagY + 10);
   text(g, `${fert}%`, BED_X - 52, tagY + 14, 'bold 12px Georgia, serif', fert < 25 ? '#ffb36b' : '#bfe3a8');
-  if (bed.sameStreak >= 2) text(g, 'SAME CROP!', BED_X + BED_W + 10, tagY + 14, 'bold 11px Georgia, serif', '#ff9d5c');
-  else if (bed.lastCropId) text(g, 'ROTATED', BED_X + BED_W + 10, tagY + 14, 'bold 11px Georgia, serif', '#bfe3a8');
 }
 
 function drawDropletMini(g, x, y) {
@@ -191,34 +196,33 @@ function drawLeafMini(g, x, y) {
 
 function drawTopStrip(g, state, ui, t) {
   const cal = calendarView(state.seed, state.day);
-  const pal = SEASON_PALETTE[cal.season];
   g.fillStyle = '#fff6dd';
   g.fillRect(0, 0, W, TOP);
   g.fillStyle = '#e9c46a';
   g.fillRect(0, TOP - 4, W, 4);
-  text(g, 'TERRACE ALMANAC', 16, 30, 'bold 26px Georgia, serif', '#3a2a18');
-  text(g, '5 Crops · 4 Stages · 36 Days', 16, 52, '13px Georgia, serif', '#7a5a33');
-  // season calendar strip
-  const cx = 470;
-  text(g, `${cal.season.toUpperCase()} · DAY ${cal.dayInSeason}/12`, cx, 28, 'bold 22px Georgia, serif', '#3a2a18', 'center');
-  drawWeatherIcon(g, cal.weatherToday, cx - 190, 22);
-  text(g, `Today: ${cal.weatherToday}`, cx - 172, 27, '15px Georgia, serif', '#3a2a18');
-  drawWeatherIcon(g, cal.weatherTomorrow === 'Festival' ? 'Sunny' : cal.weatherTomorrow, cx + 130, 22);
-  text(g, cal.weatherTomorrow === 'Festival' ? 'Tomorrow: FESTIVAL!' : `Tomorrow: ${cal.weatherTomorrow}`, cx + 148, 27, '15px Georgia, serif', '#3a2a18');
-  text(g, `Season bonus: ${cal.bonusCropName} ★`, cx, 52, '14px Georgia, serif', '#8a5a12', 'center');
-  // coins + festival bar
+  // Row 1: title | season + day | coins
+  text(g, 'TERRACE ALMANAC', 16, 30, 'bold 24px Georgia, serif', '#3a2a18');
+  text(g, `${cal.season.toUpperCase()} · DAY ${cal.dayInSeason}/12`, 640, 28, 'bold 22px Georgia, serif', '#3a2a18', 'center');
   const fx = 1000;
   g.fillStyle = '#f7c948';
   g.beginPath(); g.arc(fx, 22, 11, 0, Math.PI * 2); g.fill();
   g.lineWidth = 2; g.strokeStyle = '#8a5a12'; g.stroke();
   text(g, 'C', fx, 27, 'bold 13px Georgia, serif', '#8a5a12', 'center');
   text(g, `${state.coins}`, fx + 18, 28, 'bold 20px Georgia, serif', '#3a2a18');
+  // Row 2: subtitle | today / tomorrow / bonus | festival bar
+  text(g, '5 Crops · 4 Stages · 36 Days', 16, 52, '13px Georgia, serif', '#7a5a33');
+  drawWeatherIcon(g, cal.weatherToday, 478, 46);
+  text(g, `Today: ${cal.weatherToday}`, 494, 51, '14px Georgia, serif', '#3a2a18');
+  drawWeatherIcon(g, cal.weatherTomorrow === 'Festival' ? 'Sunny' : cal.weatherTomorrow, 636, 46);
+  text(g, cal.weatherTomorrow === 'Festival' ? 'Tomorrow: FESTIVAL!' : `Tomorrow: ${cal.weatherTomorrow}`, 652, 51, '14px Georgia, serif', '#3a2a18');
+  text(g, `Bonus: ${cal.bonusCropName} ★`, 980, 51, 'bold 13px Georgia, serif', '#8a5a12', 'right');
   const prog = Math.min(1, festivalProgress(state.festivalValue));
-  text(g, `HARVEST FESTIVAL  ${state.festivalValue} / ${FESTIVAL_GOAL}`, fx - 10, 52, 'bold 12px Georgia, serif', '#8a5a12', 'right');
+  text(g, 'FESTIVAL', fx, 51, 'bold 11px Georgia, serif', '#8a5a12');
   g.fillStyle = '#e0cfa8';
-  rr(g, fx + 6, 42, 150, 14, 7); g.fill();
+  rr(g, fx + 62, 40, 130, 15, 7); g.fill();
   g.fillStyle = prog >= 1 ? '#7cb85e' : '#f0a868';
-  rr(g, fx + 6, 42, 150 * prog, 14, 7); g.fill();
+  rr(g, fx + 62, 40, 130 * prog, 15, 7); g.fill();
+  text(g, `${state.festivalValue}/${FESTIVAL_GOAL}`, fx + 127, 51, 'bold 11px Georgia, serif', '#3a2a18', 'center');
 }
 
 function drawBottomStrip(g, state, sprites, ui) {
@@ -226,7 +230,7 @@ function drawBottomStrip(g, state, sprites, ui) {
   g.fillRect(0, GARDEN_BOTTOM, W, H - GARDEN_BOTTOM);
   g.fillStyle = '#7a4e28';
   g.fillRect(0, GARDEN_BOTTOM, W, 4);
-  text(g, 'SEED & HARVEST INVENTORY — click a seed, then click a plot to plant', 16, GARDEN_BOTTOM + 22, 'bold 12px Georgia, serif', '#ffe9a8');
+  text(g, 'SEED & HARVEST — click a seed, then click a plot to plant', 16, 572, 'bold 12px Georgia, serif', '#ffe9a8');
   const L = layout();
   for (const card of L.seedCards) {
     const crop = cropById(card.cropId);
@@ -236,22 +240,30 @@ function drawBottomStrip(g, state, sprites, ui) {
     rr(g, card.x, card.y, card.w, card.h, 10); g.fill();
     if (selected) { g.lineWidth = 3; g.strokeStyle = '#f0a868'; g.stroke(); }
     else { g.lineWidth = 1.5; g.strokeStyle = '#c9a06b'; g.stroke(); }
-    g.drawImage(sprites.plants[crop.id][2], card.x + 34, card.y + 6, 80, 80);
-    text(g, crop.name, card.x + card.w / 2, card.y + 102, 'bold 14px Georgia, serif', '#3a2a18', 'center');
-    text(g, `Seeds ×${state.seeds[card.cropId]}  ·  ${crop.seedCost}c each`, card.x + card.w / 2, card.y + 120, '12px Georgia, serif', '#7a5a33', 'center');
-    text(g, `${crop.daysToGrow}d · ${crop.season}`, card.x + card.w / 2, card.y + 136, '12px Georgia, serif', '#7a5a33', 'center');
+    g.drawImage(sprites.plants[crop.id][2], card.x + 34, card.y + 4, 72, 72);
+    text(g, crop.name, card.x + card.w / 2, card.y + 92, 'bold 14px Georgia, serif', '#3a2a18', 'center');
+    text(g, `Seeds ×${state.seeds[card.cropId]}  ·  ${crop.seedCost}c each`, card.x + card.w / 2, card.y + 108, '11px Georgia, serif', '#7a5a33', 'center');
+    text(g, `${crop.daysToGrow}d · ${crop.season}`, card.x + card.w / 2, card.y + 122, '11px Georgia, serif', '#7a5a33', 'center');
     if (!afford) {
       g.fillStyle = 'rgba(90,40,10,0.55)';
       rr(g, card.x, card.y, card.w, card.h, 10); g.fill();
-      text(g, 'BUY MORE', card.x + card.w / 2, card.y + 78, 'bold 13px Georgia, serif', '#fff3cf', 'center');
+      text(g, 'BUY MORE', card.x + card.w / 2, card.y + 66, 'bold 13px Georgia, serif', '#fff3cf', 'center');
     }
   }
-  // harvest basket + sell hint
-  g.drawImage(sprites.basket, 792, 566, 60, 60);
-  let hx = 792;
-  text(g, 'HARVEST', hx, 640, 'bold 12px Georgia, serif', '#ffe9a8');
+  // harvest basket panel (between the seed cards and the buttons)
+  g.fillStyle = '#4a2f16';
+  rr(g, 756, 580, 144, 132, 10); g.fill();
+  g.drawImage(sprites.basket, 762, 584, 54, 54);
+  text(g, 'HARVEST', 824, 600, 'bold 12px Georgia, serif', '#ffe9a8');
   const held = CROPS.filter((c) => state.harvest[c.id] > 0);
-  text(g, held.length ? held.map((c) => `${c.name} ×${state.harvest[c.id]}`).join('  ') : 'basket empty — harvest ripe crops!', 792, 662, '13px Georgia, serif', '#fff3cf');
+  if (held.length === 0) {
+    text(g, 'basket empty —', 766, 656, '12px Georgia, serif', '#fff3cf');
+    text(g, 'harvest ripe crops!', 766, 674, '12px Georgia, serif', '#fff3cf');
+  } else {
+    held.slice(0, 3).forEach((c, i) => {
+      text(g, `${c.name} ×${state.harvest[c.id]}`, 766, 656 + i * 18, '12px Georgia, serif', '#fff3cf');
+    });
+  }
   // buttons
   for (const b of L.buttons) {
     const hover = ui.hoverButton === b.id;
@@ -259,7 +271,7 @@ function drawBottomStrip(g, state, sprites, ui) {
     rr(g, b.x, b.y, b.w, b.h, 10); g.fill();
     g.lineWidth = hover ? 3 : 1.5; g.strokeStyle = hover ? '#3a2a18' : '#c9a06b'; g.stroke();
     const label = b.id === 'sound' ? `SOUND: ${ui.soundOn ? 'ON' : 'OFF'}` : b.id === 'save' ? `SAVED DAY ${state.day}` : b.label;
-    text(g, label, b.x + b.w / 2, b.y + 32, 'bold 14px Georgia, serif', b.id === 'almanac' || b.id === 'sound' || b.id === 'save' ? '#3a2a18' : '#fff6dd', 'center');
+    text(g, label, b.x + b.w / 2, b.y + 31, 'bold 12px Georgia, serif', b.id === 'almanac' || b.id === 'sound' || b.id === 'save' ? '#3a2a18' : '#fff6dd', 'center');
   }
 }
 
@@ -281,9 +293,8 @@ export function render(g, state, sprites, ui, t) {
   g.beginPath(); g.moveTo(0, 250); g.quadraticCurveTo(320, 180, 640, 235); g.quadraticCurveTo(960, 285, 1280, 210);
   g.lineTo(1280, GARDEN_BOTTOM); g.lineTo(0, GARDEN_BOTTOM); g.closePath(); g.fill();
   g.fillStyle = pal.grass; g.fillRect(0, 300, W, GARDEN_BOTTOM - 300);
-  // fence + tree
-  g.drawImage(sprites.fence, 180, 150, 200, 130);
-  g.drawImage(sprites.fence, 820, 150, 200, 130);
+  // wooden fence along the back of the terrace, above the top bed
+  for (let i = 0; i < 3; i++) g.drawImage(sprites.fence, 200 + i * 270, 140, 270, 90);
   const sway = Math.sin(t * 0.9) * 0.02;
   g.save(); g.translate(110, 330); g.rotate(sway); g.drawImage(sprites.tree, -85, -230, 170, 230); g.restore();
   // beds
