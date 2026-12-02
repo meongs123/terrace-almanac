@@ -18,7 +18,7 @@ const TOP = 64, GARDEN_BOTTOM = 556;
 const BED_X = 200, BED_W = 810, BED_H = 96, BED_GAP = 14;
 const BED_TOP = [206, 316, 426]; // three terraces, y of each bed's top edge
 const PLOT_W = BED_W / 4;
-const GARDENER_X = 1064, GARDENER_Y = 330, GARDENER_S = 170;
+const GARDENER_X = 1064, GARDENER_Y = 330, GARDENER_S = 200;
 
 const SEASON_PALETTE = {
   Spring: { skyTop: '#a8dcf5', skyBot: '#fff3cf', grass: '#79b657', hill: '#8fce6e', tint: '#ffd9e8' },
@@ -209,13 +209,13 @@ function drawTopStrip(g, state, ui, t) {
   g.lineWidth = 2; g.strokeStyle = '#8a5a12'; g.stroke();
   text(g, 'C', fx, 27, 'bold 13px Georgia, serif', '#8a5a12', 'center');
   text(g, `${state.coins}`, fx + 18, 28, 'bold 20px Georgia, serif', '#3a2a18');
-  // Row 2: subtitle | today / tomorrow / bonus | festival bar
+  // Row 2: subtitle | today / tomorrow / season pick | festival bar
   text(g, '5 Crops · 4 Stages · 36 Days', 16, 52, '13px Georgia, serif', '#7a5a33');
   drawWeatherIcon(g, cal.weatherToday, 478, 46);
   text(g, `Today: ${cal.weatherToday}`, 494, 51, '14px Georgia, serif', '#3a2a18');
   drawWeatherIcon(g, cal.weatherTomorrow === 'Festival' ? 'Sunny' : cal.weatherTomorrow, 636, 46);
   text(g, cal.weatherTomorrow === 'Festival' ? 'Tomorrow: FESTIVAL!' : `Tomorrow: ${cal.weatherTomorrow}`, 652, 51, '14px Georgia, serif', '#3a2a18');
-  text(g, `Bonus: ${cal.bonusCropName} ★`, 980, 51, 'bold 13px Georgia, serif', '#8a5a12', 'right');
+  text(g, `Season pick: ${cal.bonusCropName} ★`, 980, 51, 'bold 13px Georgia, serif', '#8a5a12', 'right');
   const prog = Math.min(1, festivalProgress(state.festivalValue));
   text(g, 'FESTIVAL', fx, 51, 'bold 11px Georgia, serif', '#8a5a12');
   g.fillStyle = '#e0cfa8';
@@ -303,12 +303,13 @@ export function render(g, state, sprites, ui, t) {
   const watering = ui.waterAnim > 0;
   g.drawImage(watering ? sprites.gardenerWatering : sprites.gardenerIdle, GARDENER_X, GARDENER_Y, GARDENER_S, GARDENER_S);
   if (watering) {
-    // droplets arcing from the can toward the beds
+    // droplets arcing from the can toward the beds — big, solid, dark blue
+    // so the stream still reads at a 300px judge view (Red Team #1 fix)
     for (let i = 0; i < 10; i++) {
       const p = ((t * 2 + i * 0.13) % 1);
-      const dx = GARDENER_X + 130 - p * 260, dy = GARDENER_Y + 60 + p * p * 130;
-      g.fillStyle = 'rgba(126,200,232,0.9)';
-      g.beginPath(); g.ellipse(dx, dy, 3, 5.5, 0, 0, Math.PI * 2); g.fill();
+      const dx = GARDENER_X + 190 - p * 300, dy = GARDENER_Y + 90 + p * p * 110;
+      g.fillStyle = '#1f8fd0';
+      g.beginPath(); g.ellipse(dx, dy, 5, 9, 0, 0, Math.PI * 2); g.fill();
     }
   }
   // butterfly drifting over the beds

@@ -146,19 +146,20 @@ function bakeGardener(watering) {
   g.beginPath(); g.moveTo(82, armY); g.lineTo(96, armY + 6);
   g.lineWidth = 7; g.strokeStyle = SHIRT; g.lineCap = 'round'; g.stroke();
   disc(g, 96, armY + 6, 4, SKIN);
-  const canX = 100, canY = armY + 14, spoutY = canY - (watering ? 2 : 6);
+  const canX = 98, canY = armY + 14, spoutY = canY - (watering ? 2 : 6);
   g.fillStyle = COPPER;
-  ol(g, () => { g.beginPath(); g.roundRect(canX, canY, 20, 16, 5); g.fill(); });
-  g.fillStyle = COPPER_L; g.fillRect(canX + 3, canY + 3, 14, 4);
-  g.beginPath(); g.moveTo(canX + 20, canY + 4); g.lineTo(canX + 30, spoutY);
+  ol(g, () => { g.beginPath(); g.roundRect(canX, canY, 24, 18, 5); g.fill(); });
+  g.fillStyle = COPPER_L; g.fillRect(canX + 3, canY + 3, 17, 5);
+  g.beginPath(); g.moveTo(canX + 24, canY + 4); g.lineTo(canX + 30, spoutY);
   g.lineWidth = 4; g.strokeStyle = COPPER_D; g.stroke();
-  disc(g, canX + 30, spoutY, 3.5, COPPER);
-  g.lineWidth = 2; g.strokeStyle = OUTLINE; g.beginPath(); g.arc(canX + 30, spoutY, 3.5, 0, Math.PI * 2); g.stroke();
-  g.beginPath(); g.arc(canX + 4, canY + 2, 6, Math.PI * 0.6, Math.PI * 1.5);
+  disc(g, canX + 30, spoutY, 4, COPPER);
+  g.lineWidth = 2; g.strokeStyle = OUTLINE; g.beginPath(); g.arc(canX + 30, spoutY, 4, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.arc(canX + 4, canY + 2, 7, Math.PI * 0.6, Math.PI * 1.5);
   g.lineWidth = 3; g.strokeStyle = COPPER_D; g.stroke();
-  if (watering) { // water stream from the spout
-    g.fillStyle = '#7ec8e8';
-    for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(canX + 33 + i * 2, canY + 8 + i * 9, 2.5, 5, 0.2, 0, Math.PI * 2); g.fill(); }
+  if (watering) { // water stream falling from the spout tip (kept inside
+    // the 128px sprite so it survives the bake; the renderer arc continues it)
+    g.fillStyle = '#5aa8d8';
+    for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(canX + 24 + i * 2, canY + 16 + i * 10, 3.5, 6, 0.2, 0, Math.PI * 2); g.fill(); }
   }
   return c;
 }
