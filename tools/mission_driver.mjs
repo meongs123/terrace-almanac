@@ -47,8 +47,8 @@ const day4 = {
 };
 console.log(`      DAY 4: coins=${day4.coins} stages=[${day4.stages.join(',')}]`);
 check('day 4 shows all 4 stages at once', [0, 1, 2, 3].every((st) => day4.stages.includes(st)), `stages=[${day4.stages.join(',')}]`);
-check('bed 3 monoculture border already orange on day 4', day4.beds[2].sameStreak >= 2, `bed3 sameStreak=${day4.beds[2].sameStreak} fertility=${day4.beds[2].fertility}`);
-check('day 4 has two pollinated tomatoes (bee visible twice)', s.beds.flatMap((b, bi) => b.plots.map((p, pi) => (isPollinated(s, bi, pi) ? 1 : 0))).reduce((a, b) => a + b, 0) === 2, 'b0p3 + b1p1 pollinated');
+check('bed 3 monoculture tag already orange on day 4', day4.beds[2].sameStreak >= 2, `bed3 sameStreak=${day4.beds[2].sameStreak} fertility=${day4.beds[2].fertility}`);
+check('day 4 has two pollinated tomato plots (b0p3 + b1p1)', s.beds.flatMap((b, bi) => b.plots.map((p, pi) => (isPollinated(s, bi, pi) ? 1 : 0))).reduce((a, b) => a + b, 0) === 2, 'b0p3 + b1p1 pollinated');
 
 // continue the SAME run to Day 9 (harvest 2 ripe starblooms on Day 4 — the
 // b0p0 moonberry is still leafy and stays growing, the b0p1 anchor and all
@@ -72,8 +72,14 @@ simulate(s, [
   ] },
 ]);
 // Snapshot BEFORE the Day-9 sell: the basket was full (proof of the harvest).
-const day9pre = { coins: s.coins, festival: s.festivalValue, basket: { ...s.harvest } };
-simulate(s, [{ day: 9, actions: [{ type: 'sell' }] }]);
+const day9pre = { coins: s.coins, festival: s.festivalValue, basket: { ...s.harvest },
+  stages: s.beds.flatMap((b) => b.plots.map((p) => (p.cropId ? stageOf(p.progress) : -1))) };
+simulate(s, [{ day: 9, actions: [{ type: 'sell' },
+  // C5 replant (mirrors main.js PLAN_DAY9): tomato back into b0p3, sunpetal
+  // into b2p0 — seeds in hand (1 each), no coins spent, nothing sold.
+  { type: 'plant', bed: 0, plot: 3, crop: 'embertomato' },
+  { type: 'plant', bed: 2, plot: 0, crop: 'sunpetal' },
+] }]);
 const day9 = {
   coins: s.coins,
   stages: s.beds.flatMap((b) => b.plots.map((p) => (p.cropId ? stageOf(p.progress) : -1))),
@@ -97,8 +103,10 @@ check('anchor b0p1 sunpetal still Ready day 4 -> day 9 (never harvested)', day4.
 check('moonberry b0p0 leafy day 4 -> blooming day 9 (0.41 -> 0.996)', day4.stages[0] === 1 && day9.stages[0] === 2, `b0p0: day4=${day4.stages[0]} day9=${day9.stages[0]}`);
 check('pumpkin bed1plot0 grew stage 0 -> stage 2', day4.stages[4] === 0 && day9.stages[4] === 2, `b1p0: day4=${day4.stages[4]} day9=${day9.stages[4]}`);
 check('starbloom bed1plot3 grew stage 2 -> stage 3', day4.stages[7] === 2 && day9.stages[7] === 3, `b1p3: day4=${day4.stages[7]} day9=${day9.stages[7]}`);
-check('tomato bed0plot3 was ripe day 4 and harvested day 9', day4.stages[3] === 1 && day9.stages[3] === -1, `b0p3: day4=${day4.stages[3]} day9=harvested`);
-check('bed 3 monoculture streak kept climbing (orange border)', day9.beds[2].sameStreak >= 2, `bed3 sameStreak=${day9.beds[2].sameStreak}`);
+check('tomato bed0plot3 was ripe day 4, harvested day 9, replanted stage 0', day4.stages[3] === 1 && day9pre.stages[3] === -1 && day9.stages[3] === 0, `b0p3: day4=${day4.stages[3]} pre-sell=${day9pre.stages[3]} day9=${day9.stages[3]}`);
+check('day-9 replant leaves only 2 empty plots (was 4)', day9.stages.filter((st) => st === -1).length === 2, `empty=[${day9.stages.map((st, i) => (st === -1 ? i : '')).filter((x) => x !== '').join(',')}]`);
+check('replanted plots are stage-0 sprouts, seeds spent (sunpetal + tomato now 0)', day9.stages[3] === 0 && day9.stages[8] === 0 && s.seeds.sunpetal === 0 && s.seeds.embertomato === 0, `b0p3=${day9.stages[3]} b2p0=${day9.stages[8]} seeds sun=${s.seeds.sunpetal} tom=${s.seeds.embertomato}`);
+check('bed 3 monoculture streak kept climbing (orange tag)', day9.beds[2].sameStreak >= 2, `bed3 sameStreak=${day9.beds[2].sameStreak}`);
 check('beds diverged by day 9 (dry + drained bed 3)', day9.beds[2].fertility < day9.beds[0].fertility && day9.beds[2].moisture < day9.beds[0].moisture, `fert=[${day9.beds.map((b) => b.fertility).join(',')}] moist=[${day9.beds.map((b) => b.moisture).join(',')}]`);
 check('goldpumpkin bed1plot2 is pollinated in the day-9 frame (bee visible)', isPollinated(s, 1, 2), 'b1p2 pollinated by b1p3 starbloom');
 

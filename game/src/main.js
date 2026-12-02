@@ -87,6 +87,11 @@ const PLAN_DAY9 = [
     { type: 'harvest', bed: 0, plot: 3 }, { type: 'harvest', bed: 1, plot: 1 },
     { type: 'harvest', bed: 2, plot: 0 }, { type: 'harvest', bed: 2, plot: 1 },
     { type: 'sell' },
+    // C5 replant (Red Team): 2 harvested plots replanted with seeds in hand
+    // (sunpetal x1, tomato x1) so shot 03 has 2 empty plots, not 4.
+    // Planting costs no coins and sells nothing: coins/festival stay 98/68.
+    { type: 'plant', bed: 0, plot: 3, crop: 'embertomato' },
+    { type: 'plant', bed: 2, plot: 0, crop: 'sunpetal' },
   ] },
 ];
 
