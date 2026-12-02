@@ -8,6 +8,10 @@ screenshots at full size, 768×480 and 300px.
 - **Playable, end to end.** The mission driver plays 36 real days through
   the same verbs a player uses (plant/water/harvest/sell/endDay) and wins
   the festival: grade S, 816/400, coins 663. No console errors on any shot.
+- **Probe suite + full-run numbers.** 103 PASS / 0 FAIL (growth 12, soil
+  12, calendar 27, inventory 22, mission 30); full run: 144 units harvested,
+  12 pollinated, 48 rotations; season recaps Spring 156 / Summer 378 /
+  Autumn 282 (156 + 378 + 282 = 816).
 - **All four required elements in shot 01.** Beds at four stages at once
   (Day-4 stage list `[1,3,3,1,0,1,3,2,3,3,3,3]` — stages 0, 1, 2, 3 all
   present) AND all five species at once (moonberry leafy at bed 1 plot 0,

@@ -22,7 +22,10 @@ below is a check the build was held to, not an aspiration.
    tag outline on the monoculture bed, not by the soil tint.
 3. **A WIN state you can see from Day 1.** The Harvest Festival bar sits
    in the top strip from the first morning; Day 36 judges the total sold
-   value into a grade (S/A/B/C). No festival, no game.
+   value into a grade (S/A/B/C). No festival, no game. Verified full run
+   (seed 7): grade S, festival 816/400, coins 663, 144 units, 12 pollinated,
+   48 rotations; season recaps Spring 156 / Summer 378 / Autumn 282;
+   probes 103 PASS / 0 FAIL.
 4. **Growth you can see happening between screenshots.** Shot 01 (Spring
    Day 4) and shot 03 (Spring Day 9) are the *same run, same plots*:
    seedlings become ripe plants, coins move 30 → 98 (festival 0 → 68

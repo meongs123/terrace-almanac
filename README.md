@@ -78,12 +78,14 @@ node tools/mission_driver.mjs          # full 36-day playthrough, festival WON
 node tools/capture_shots.mjs           # Playwright capture of the 4 shots
 ```
 
+Result: **103 PASS / 0 FAIL** — growth 12, soil 12, calendar 27, inventory 22, mission 30. Full 36-day run (seed 7): grade S, festival 816/400, coins 663, 144 units harvested, 12 pollinated, 48 rotations; season recaps Spring 156 / Summer 378 / Autumn 282.
+
 ## Screenshots (real gameplay, seed 7, one sequential run)
 
 - `01-cover-garden.png` — Spring Day 4: all four growth stages at once, all five species at once (Moonberry leafy in bed 1's first plot, now teal-blue #2e6b8a), gardener watering, two pollinated tomato plots (b0p3 is only a stage-1 sprout — its ×2 pill floats ~40px above it; b1p1 is Ready), bed 3's soil-tag outline already orange (monoculture).
 - `02-seed-almanac.png` — the almanac open over Day 4: crop table + rotation guide, in the carved-wood frame.
 - `03-harvest-growth.png` — Spring Day 9, the same plots: pumpkin 0→2, starbloom 2→3, moonberry leafy→blooming (0.41→0.996), sunpetal anchor still Ready, coins 30 → 98, festival 0 → 68/400 across the two frames — the Day-9 harvest (Sunpetal ×4 + Ember Tomato ×6, 58 value) is sold in the frame, basket empty after the sale; two harvested plots replanted (tomato + sunpetal sprouts, stage 0), so only 2 plots stand empty. Rain day: rain streaks across the garden, no sun.
-- `04-victory-summary.png` — Day 36 Harvest Festival: grade S, 816/400, season recaps, in the carved-wood frame with laurel; the basket line now reads "empty", matching the HUD.
+- `04-victory-summary.png` — Day 36 Harvest Festival: grade S, 816/400, coins 663, 144 units harvested, 12 pollinated, 48 rotations, season recaps Spring 156 / Summer 378 / Autumn 282, in the carved-wood frame with laurel; the basket line now reads "empty", matching the HUD.
 
 ## Run it
 

@@ -60,6 +60,8 @@ Repo: https://github.com/meongs123/terrace-almanac (public, MIT, created 2 Des 2
 | probe_inventory | 22 | ALL GREEN — plant/buy/harvest/sell rules; pollinated ×2 units (6 vs 3); save/load round-trip exact |
 | mission_driver | 30 | ALL GREEN — Day 4 all 4 stages + all 5 species at once (moonberry leafy 0.41), bed 3 sameStreak 2, 2 pollinated tomato plots; Day 9 pre-sell coins 40, festival 10, basket Sunpetal ×4 + Tomato ×6 (58 value); post-sell coins 98, festival 68, basket empty; moonberry 0.41→0.996 (leafy→bloom), pumpkin 0→2, starbloom 2→3, anchor still Ready, bed 3 sameStreak 7 / fertility 0; C5 replant: empty plots 4→2, replanted stage-0 sprouts, seeds spent, coins/festival still 98/68; full run WON grade S, festival 816/400, coins 663, 144 units, 12 pollinated, 48 rotations; 2× serialize byte-identical |
 
+**Total: 103 PASS / 0 FAIL** (12 + 12 + 27 + 22 + 30). Full run (seed 7): grade S, festival 816/400, coins 663, 144 units, 12 pollinated, 48 rotations; season recaps Spring 156 / Summer 378 / Autumn 282 (156 + 378 + 282 = 816).
+
 NOTE on counts: the v2.1 table listed calendar 26 / inventory 19 — the probe files are unchanged since 6348f2f; the executed PASS counts measured now are 27 / 22 (the v2.1 table was hand-counted short). Mission grew 24 → 28 with the v2.2 checks (5 species, moonberry growth, pre-sell basket, sell jump, empty basket), then 28 → 30 with the fixer C5 replant checks (harvested+replanted tomato, empty plots 4→2, replanted stage-0 sprouts + seeds spent).
 
 ## Screenshots (1280×720, real gameplay, seed 7)
